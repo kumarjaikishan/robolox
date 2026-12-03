@@ -16,7 +16,7 @@ export function Navbar({
     }`;
 
   return (
-    <header className="sticky top-0 z-30 border-b border-zinc-800/80 bg-[#09090b]/95 backdrop-blur-sm">
+    <header className="fixed inset-x-0 top-0 z-30 border-b border-zinc-800/80 bg-[#09090b]/95 backdrop-blur-sm">
       <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-2 px-3 sm:px-6">
         <div className="flex items-center min-w-0">
           <NavLink

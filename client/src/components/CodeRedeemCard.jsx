@@ -79,6 +79,7 @@ export function CodeRedeemCard({ slot, profile, onRedeem, onRequireProfile }) {
         name: profile.name,
         email: profile.email,
         contact: profile.contact,
+        discordId: profile.discordId || '',
         code: code.trim(),
       });
       setFeedback({ type: 'success', text: res.message });

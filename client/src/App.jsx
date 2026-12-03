@@ -12,15 +12,16 @@ const PROFILE_STORAGE_KEY = 'dozplayz_viewer_profile_v1';
 function loadStoredProfile() {
   try {
     const raw = localStorage.getItem(PROFILE_STORAGE_KEY);
-    if (!raw) return { name: '', email: '', contact: '' };
+    if (!raw) return { name: '', email: '', contact: '', discordId: '' };
     const parsed = JSON.parse(raw);
     return {
       name: parsed.name || '',
       email: parsed.email || '',
       contact: parsed.contact || '',
+      discordId: parsed.discordId || '',
     };
   } catch {
-    return { name: '', email: '', contact: '' };
+    return { name: '', email: '', contact: '', discordId: '' };
   }
 }
 
@@ -89,25 +90,21 @@ export default function App() {
   return (
     <BrowserRouter>
       <div className="relative min-h-screen bg-[#09090b] text-zinc-100 flex flex-col overflow-x-hidden">
-        {/* Gaming Arena Background + Dark Charcoal Overlay */}
+        {/* Gaming Arena Background (100vh object-fit) + Dark Charcoal Overlay */}
         <div
           aria-hidden="true"
-          className="pointer-events-none fixed inset-0 z-0"
+          className="pointer-events-none fixed inset-x-0 top-0 z-0 h-screen overflow-hidden"
         >
-          <div
-            className="absolute inset-0 opacity-75"
-            style={{
-              backgroundImage: "url('/gaming-bg.jpg')",
-              backgroundRepeat: 'no-repeat',
-              backgroundSize: 'cover',
-              backgroundPosition: 'center',
-            }}
+          <img
+            src="/bg.webp"
+            alt=""
+            className="h-screen w-full object-cover object-center opacity-75"
           />
           <div
             className="absolute inset-0"
             style={{
               background:
-                'radial-gradient(ellipse 85% 50% at 50% 0%, rgba(225, 29, 72, 0.14), transparent 70%), linear-gradient(180deg, rgba(9, 9, 11, 0.45) 0%, rgba(9, 9, 11, 0.78) 55%, rgba(9, 9, 11, 0.94) 100%)',
+                'radial-gradient(ellipse 85% 50% at 50% 0%, rgba(225, 29, 72, 0.14), transparent 70%), linear-gradient(180deg, rgba(9, 9, 11, 0.45) 0%, rgba(9, 9, 11, 0.78) 55%, #09090b 100%)',
             }}
           />
         </div>
@@ -124,7 +121,7 @@ export default function App() {
             }}
           />
 
-          <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-5 sm:px-6">
+          <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-19 pb-5 sm:px-6">
             <Suspense fallback={<PageSkeleton />}>
               <Routes>
                 <Route

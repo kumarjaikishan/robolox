@@ -24,7 +24,13 @@ const entrySchema = new mongoose.Schema(
       type: String,
       required: true,
       trim: true,
-      maxlength: 80,
+      maxlength: 10,
+    },
+    discordId: {
+      type: String,
+      trim: true,
+      default: '',
+      maxlength: 40,
     },
     registeredAt: {
       type: Date,

@@ -59,11 +59,11 @@ router.post('/redeem', async (req, res) => {
       });
     }
 
-    const { slotId, name, email, contact, code } = req.body || {};
+    const { slotId, name, email, contact, discordId, code } = req.body || {};
 
     if (!name?.trim() || !email?.trim() || !contact?.trim() || !code?.trim()) {
       return res.status(400).json({
-        error: 'Name, email, contact, and code are all required.',
+        error: 'Name, email, 10-digit contact, and code are all required.',
       });
     }
 
@@ -73,6 +73,19 @@ router.post('/redeem', async (req, res) => {
     }
 
     const contactNormalized = String(contact).trim();
+    if (!/^\d{10}$/.test(contactNormalized)) {
+      return res.status(400).json({
+        error: 'Contact number must be exactly 10 digits.',
+      });
+    }
+
+    const discordNormalized = discordId ? String(discordId).trim() : '';
+    if (discordNormalized && !/^[a-zA-Z0-9]+$/.test(discordNormalized)) {
+      return res.status(400).json({
+        error: 'Discord ID must contain only alphanumeric characters.',
+      });
+    }
+
     const codeNormalized = String(code).trim();
 
     // Find target active slot (or specified slotId)
@@ -149,6 +162,7 @@ router.post('/redeem', async (req, res) => {
               name: String(name).trim(),
               email: emailNormalized,
               contact: contactNormalized,
+              discordId: discordNormalized,
               registeredAt,
             },
           },

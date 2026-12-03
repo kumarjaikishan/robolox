@@ -75,4 +75,10 @@ export const api = {
       method: 'DELETE',
       headers: { 'x-admin-secret': secret },
     }),
+
+  deleteEntry: (secret, slotId, entryId) =>
+    request(`/api/admin/slots/${slotId}/entries/${entryId}`, {
+      method: 'DELETE',
+      headers: { 'x-admin-secret': secret },
+    }),
 };

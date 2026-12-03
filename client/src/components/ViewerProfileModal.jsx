@@ -1,23 +1,47 @@
 import { useEffect, useState } from 'react';
-import { Check, User } from 'lucide-react';
+import { AlertCircle, Check, User } from 'lucide-react';
 import { Modal } from './ui/Modal';
 
 export function ViewerProfileModal({ open, onClose, profile, onSave, promptMessage }) {
   const [form, setForm] = useState(profile);
+  const [error, setError] = useState('');
 
   useEffect(() => {
     if (open) {
-      setForm(profile);
+      setForm({
+        name: profile.name || '',
+        email: profile.email || '',
+        contact: profile.contact || '',
+        discordId: profile.discordId || '',
+      });
+      setError('');
     }
   }, [open, profile]);
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    if (!form.name.trim() || !form.email.trim() || !form.contact.trim()) return;
+    setError('');
+
+    const name = form.name.trim();
+    const email = form.email.trim();
+    const contact = form.contact.replace(/\D/g, '');
+    const discordId = form.discordId.replace(/[^a-zA-Z0-9]/g, '');
+
+    if (!name || !email) {
+      setError('Name and email are required.');
+      return;
+    }
+
+    if (!/^\d{10}$/.test(contact)) {
+      setError('Contact number must be exactly 10 digits.');
+      return;
+    }
+
     onSave({
-      name: form.name.trim(),
-      email: form.email.trim(),
-      contact: form.contact.trim(),
+      name,
+      email,
+      contact,
+      discordId,
     });
     onClose();
   };
@@ -67,18 +91,54 @@ export function ViewerProfileModal({ open, onClose, profile, onSave, promptMessa
         </div>
 
         <div>
+          <div className="mb-1 flex items-center justify-between">
+            <label className="block text-xs font-medium text-zinc-400">
+              Contact Number
+            </label>
+            <span className="font-mono text-[11px] tabular-nums text-zinc-500">
+              {form.contact.length}/10
+            </span>
+          </div>
+          <input
+            type="tel"
+            inputMode="numeric"
+            required
+            minLength={10}
+            maxLength={10}
+            pattern="\d{10}"
+            value={form.contact}
+            onChange={(e) => {
+              const digitsOnly = e.target.value.replace(/\D/g, '').slice(0, 10);
+              setForm((f) => ({ ...f, contact: digitsOnly }));
+            }}
+            placeholder="9876543210"
+            className="w-full rounded-md border border-zinc-800 bg-zinc-950 px-3 py-2 font-mono text-sm text-zinc-100 placeholder:text-zinc-600 focus:border-rose-500 focus:outline-none focus:ring-1 focus:ring-rose-500"
+          />
+        </div>
+
+        <div>
           <label className="mb-1 block text-xs font-medium text-zinc-400">
-            Contact (WhatsApp / Phone / Discord)
+            Discord ID <span className="text-zinc-500">(Optional)</span>
           </label>
           <input
             type="text"
-            required
-            value={form.contact}
-            onChange={(e) => setForm((f) => ({ ...f, contact: e.target.value }))}
-            placeholder="+91 98XXXXXX10 or @discord"
-            className="w-full rounded-md border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm text-zinc-100 placeholder:text-zinc-600 focus:border-rose-500 focus:outline-none focus:ring-1 focus:ring-rose-500"
+            maxLength={40}
+            value={form.discordId}
+            onChange={(e) => {
+              const alphanumeric = e.target.value.replace(/[^a-zA-Z0-9]/g, '');
+              setForm((f) => ({ ...f, discordId: alphanumeric }));
+            }}
+            placeholder="e.g. dozviewer07"
+            className="w-full rounded-md border border-zinc-800 bg-zinc-950 px-3 py-2 font-mono text-sm text-zinc-100 placeholder:text-zinc-600 focus:border-rose-500 focus:outline-none focus:ring-1 focus:ring-rose-500"
           />
         </div>
+
+        {error && (
+          <div className="flex items-center gap-2 rounded-md border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-300">
+            <AlertCircle className="h-4 w-4 shrink-0" />
+            <span>{error}</span>
+          </div>
+        )}
 
         <div className="flex items-center justify-end gap-2 pt-2">
           <button

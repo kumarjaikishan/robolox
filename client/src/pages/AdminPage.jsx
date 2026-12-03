@@ -164,6 +164,19 @@ export default function AdminPage({ channel = null }) {
     }
   };
 
+  const handleDeleteEntry = async (slotId, entryId, entryName) => {
+    try {
+      const { slot: updated } = await api.deleteEntry(secret, slotId, entryId);
+      setSlots((prev) => prev.map((s) => (s._id === updated._id ? updated : s)));
+      setActionMessage({
+        type: 'success',
+        text: `Removed "${entryName}" from registered entries.`,
+      });
+    } catch (err) {
+      setActionMessage({ type: 'error', text: err.message });
+    }
+  };
+
   const openEditModal = (slot) => {
     setEditingSlot(slot);
     setEditForm({
@@ -514,7 +527,9 @@ export default function AdminPage({ channel = null }) {
                           <th className="px-3 py-2 sm:px-4">Name</th>
                           <th className="px-3 py-2 sm:px-4">Email</th>
                           <th className="px-3 py-2 sm:px-4">Contact</th>
+                          <th className="px-3 py-2 sm:px-4">Discord ID</th>
                           <th className="px-3 py-2 text-right whitespace-nowrap sm:px-4">Timestamp (s)</th>
+                          <th className="px-3 py-2 text-right whitespace-nowrap sm:px-4">Action</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-zinc-800/60">
@@ -532,8 +547,23 @@ export default function AdminPage({ channel = null }) {
                             <td className="px-3 py-2 font-mono whitespace-nowrap text-zinc-300 sm:px-4">
                               {entry.contact}
                             </td>
+                            <td className="px-3 py-2 font-mono whitespace-nowrap text-zinc-400 sm:px-4">
+                              {entry.discordId || '—'}
+                            </td>
                             <td className="px-3 py-2 text-right font-mono tabular-nums whitespace-nowrap text-emerald-400 sm:px-4">
                               {formatTimestampWithSeconds(entry.registeredAt)}
+                            </td>
+                            <td className="px-3 py-2 text-right whitespace-nowrap sm:px-4">
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  handleDeleteEntry(slot._id, entry._id, entry.name)
+                                }
+                                className="inline-flex items-center justify-center rounded border border-zinc-800 bg-zinc-900 p-1 text-rose-400 transition-colors hover:border-rose-500/40 hover:bg-rose-500/10"
+                                title={`Remove ${entry.name}`}
+                              >
+                                <Trash2 className="h-3.5 w-3.5" />
+                              </button>
                             </td>
                           </tr>
                         ))}

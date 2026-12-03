@@ -185,6 +185,49 @@ router.patch('/slots/:id/status', async (req, res) => {
   }
 });
 
+// DELETE /api/admin/slots/:id/entries/:entryId - Remove a specific user entry from a slot
+router.delete('/slots/:id/entries/:entryId', async (req, res) => {
+  try {
+    const slot = await Slot.findById(req.params.id);
+    if (!slot) {
+      return res.status(404).json({ error: 'Slot not found' });
+    }
+
+    const beforeCount = slot.entries.length;
+    slot.entries = slot.entries.filter(
+      (entry) => String(entry._id) !== String(req.params.entryId)
+    );
+
+    if (slot.entries.length === beforeCount) {
+      return res.status(404).json({ error: 'Entry not found' });
+    }
+
+    // Re-index serial numbers sequentially after removal
+    slot.entries.forEach((entry, idx) => {
+      entry.serialNumber = idx + 1;
+    });
+
+    if (slot.status === 'full' && slot.entries.length < slot.maxSlots) {
+      slot.status = 'open';
+    }
+
+    await slot.save();
+
+    const io = req.app.get('io');
+    if (io) {
+      if (slot.isActive) {
+        io.emit('slot:updated', formatPublicSlot(slot.toObject()));
+      }
+      io.to('admin').emit('admin:slot_update', slot.toObject());
+    }
+
+    res.json({ slot });
+  } catch (err) {
+    console.error('[AdminDeleteEntry]', err);
+    res.status(500).json({ error: 'Failed to remove entry' });
+  }
+});
+
 // DELETE /api/admin/slots/:id - Remove a slot
 router.delete('/slots/:id', async (req, res) => {
   try {
