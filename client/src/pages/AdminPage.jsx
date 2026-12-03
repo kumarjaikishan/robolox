@@ -5,6 +5,7 @@ import {
   Eye,
   EyeOff,
   Lock,
+  LogOut,
   Plus,
   ShieldCheck,
   Trash2,
@@ -224,11 +225,14 @@ export default function AdminPage({ channel = null }) {
             onClick={() => {
               sessionStorage.removeItem(ADMIN_KEY_STORAGE);
               setSecret('');
+              setSecretInput('');
+              setActionMessage(null);
               setAuthed(false);
             }}
-            className="rounded-md border border-zinc-800 px-2.5 py-1 text-xs text-zinc-400 hover:bg-zinc-900 hover:text-zinc-200"
+            className="inline-flex items-center gap-1.5 rounded-md border border-zinc-800 bg-zinc-900 px-3 py-1.5 text-xs font-medium text-zinc-300 transition-colors hover:border-rose-500/40 hover:bg-rose-500/10 hover:text-rose-300"
           >
-            Lock
+            <LogOut className="h-3.5 w-3.5" />
+            <span>Logout</span>
           </button>
         </div>
 
