@@ -136,17 +136,19 @@ export default function DropZonePage({
 
   return (
     <div className="space-y-4">
-      <ChannelHeaderCard
-        channel={channel}
-        loading={channelLoading}
-        refreshing={refreshingChannel}
-        onRefresh={onRefreshChannel}
-      />
+      <div className="animate-slide-down">
+        <ChannelHeaderCard
+          channel={channel}
+          loading={channelLoading}
+          refreshing={refreshingChannel}
+          onRefresh={onRefreshChannel}
+        />
+      </div>
 
       <WinnerAnnouncementBanner slot={activeSlot} />
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-        <div className="lg:col-span-5">
+        <div className="lg:col-span-5 animate-slide-left">
           <CodeRedeemCard
             slot={activeSlot}
             profile={profile}
@@ -155,7 +157,7 @@ export default function DropZonePage({
           />
         </div>
 
-        <div className="lg:col-span-7">
+        <div className="lg:col-span-7 animate-slide-right">
           <LiveEntriesFeed
             slot={activeSlot}
             connected={connected}
@@ -165,7 +167,7 @@ export default function DropZonePage({
       </div>
 
       {recentSlots.length > 0 && (
-        <section className="rounded-lg border border-zinc-800 bg-[#111113] p-4 sm:p-5">
+        <section className="animate-slide-up rounded-lg border border-zinc-800 bg-[#111113] p-4 sm:p-5">
           <h3 className="text-sm font-semibold tracking-tight text-zinc-100">
             Recent Completed Drops
           </h3>

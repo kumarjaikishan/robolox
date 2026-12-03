@@ -5,6 +5,7 @@ import { socket } from './lib/socket';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 import { PageSkeleton } from './components/ui/SkeletonBlock';
+import { GamingCursor } from './components/ui/GamingCursor';
 import { ViewerProfileModal } from './components/ViewerProfileModal';
 
 const PROFILE_STORAGE_KEY = 'dozplayz_viewer_profile_v1';
@@ -90,6 +91,8 @@ export default function App() {
   return (
     <BrowserRouter>
       <div className="relative min-h-screen bg-[#09090b] text-zinc-100 flex flex-col overflow-x-hidden">
+        <GamingCursor />
+
         {/* Gaming Arena Background (100vh object-fit) + Dark Charcoal Overlay */}
         <div
           aria-hidden="true"
