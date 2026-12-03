@@ -1,0 +1,158 @@
+import { Router } from 'express';
+import { Slot } from '../models/Slot.js';
+import { requireAdmin } from '../middleware/adminAuth.js';
+import { formatPublicSlot } from '../utils/mask.js';
+
+const router = Router();
+
+// POST /api/admin/verify - Verify admin secret before entering admin dashboard
+router.post('/verify', requireAdmin, (_req, res) => {
+  res.json({ ok: true });
+});
+
+router.use(requireAdmin);
+
+// GET /api/admin/slots - List all slots with unmasked entries & codes
+router.get('/slots', async (_req, res) => {
+  try {
+    const slots = await Slot.find().sort({ createdAt: -1 }).lean();
+    res.json({ slots });
+  } catch (err) {
+    console.error('[AdminSlots]', err);
+    res.status(500).json({ error: 'Failed to fetch slots' });
+  }
+});
+
+// POST /api/admin/slots - Create a new active code slot
+router.post('/slots', async (req, res) => {
+  try {
+    const { title, reward, secretCode, maxSlots } = req.body || {};
+
+    if (!title?.trim() || !secretCode?.trim()) {
+      return res.status(400).json({ error: 'Title and secret code are required.' });
+    }
+
+    const parsedMax = Number(maxSlots);
+    if (!Number.isInteger(parsedMax) || parsedMax < 1 || parsedMax > 500) {
+      return res.status(400).json({ error: 'Slot limit must be an integer between 1 and 500.' });
+    }
+
+    // Deactivate previous active slots
+    await Slot.updateMany({ isActive: true }, { $set: { isActive: false } });
+
+    const slot = await Slot.create({
+      title: String(title).trim(),
+      reward: reward?.trim() || 'Exclusive Viewer Drop',
+      secretCode: String(secretCode).trim(),
+      maxSlots: parsedMax,
+      status: 'open',
+      isActive: true,
+      winnersAnnounced: false,
+      entries: [],
+    });
+
+    const io = req.app.get('io');
+    if (io) {
+      io.emit('slot:created', formatPublicSlot(slot.toObject()));
+      io.to('admin').emit('admin:slot_update', slot.toObject());
+    }
+
+    res.status(201).json({ slot });
+  } catch (err) {
+    console.error('[AdminCreateSlot]', err);
+    res.status(500).json({ error: 'Failed to create slot' });
+  }
+});
+
+// POST /api/admin/slots/:id/announce - Announce winners publicly via Socket.IO
+router.post('/slots/:id/announce', async (req, res) => {
+  try {
+    const slot = await Slot.findById(req.params.id);
+    if (!slot) {
+      return res.status(404).json({ error: 'Slot not found' });
+    }
+
+    if (slot.entries.length === 0) {
+      return res.status(400).json({ error: 'Cannot announce winners before any entries are registered.' });
+    }
+
+    slot.winnersAnnounced = true;
+    slot.announcedAt = new Date();
+    await slot.save();
+
+    const publicSlot = formatPublicSlot(slot.toObject());
+
+    const io = req.app.get('io');
+    if (io) {
+      io.emit('winners:announced', {
+        slotId: String(slot._id),
+        title: slot.title,
+        reward: slot.reward,
+        maxSlots: slot.maxSlots,
+        announcedAt: slot.announcedAt,
+        winners: publicSlot.entries,
+      });
+      io.to('admin').emit('admin:slot_update', slot.toObject());
+    }
+
+    res.json({ slot });
+  } catch (err) {
+    console.error('[AdminAnnounce]', err);
+    res.status(500).json({ error: 'Failed to announce winners' });
+  }
+});
+
+// PATCH /api/admin/slots/:id/status - Toggle closed/open or active state
+router.patch('/slots/:id/status', async (req, res) => {
+  try {
+    const { status } = req.body || {};
+    const slot = await Slot.findById(req.params.id);
+    if (!slot) {
+      return res.status(404).json({ error: 'Slot not found' });
+    }
+
+    if (status === 'closed') {
+      slot.status = 'closed';
+    } else if (status === 'open') {
+      slot.status = slot.entries.length >= slot.maxSlots ? 'full' : 'open';
+    }
+
+    await slot.save();
+
+    const io = req.app.get('io');
+    if (io) {
+      io.emit('slot:status', {
+        slotId: String(slot._id),
+        status: slot.status,
+      });
+      io.to('admin').emit('admin:slot_update', slot.toObject());
+    }
+
+    res.json({ slot });
+  } catch (err) {
+    console.error('[AdminStatus]', err);
+    res.status(500).json({ error: 'Failed to update slot status' });
+  }
+});
+
+// DELETE /api/admin/slots/:id - Remove a slot
+router.delete('/slots/:id', async (req, res) => {
+  try {
+    const deleted = await Slot.findByIdAndDelete(req.params.id);
+    if (!deleted) {
+      return res.status(404).json({ error: 'Slot not found' });
+    }
+
+    const io = req.app.get('io');
+    if (io && deleted.isActive) {
+      io.emit('slot:created', null);
+    }
+
+    res.json({ deletedId: req.params.id });
+  } catch (err) {
+    console.error('[AdminDeleteSlot]', err);
+    res.status(500).json({ error: 'Failed to delete slot' });
+  }
+});
+
+export default router;

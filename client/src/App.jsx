@@ -1,0 +1,137 @@
+import { Suspense, lazy, useCallback, useEffect, useState } from 'react';
+import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { api } from './lib/api';
+import { socket } from './lib/socket';
+import { Navbar } from './components/Navbar';
+import { PageSkeleton } from './components/ui/SkeletonBlock';
+import { ViewerProfileModal } from './components/ViewerProfileModal';
+
+const PROFILE_STORAGE_KEY = 'dozplayz_viewer_profile_v1';
+
+function loadStoredProfile() {
+  try {
+    const raw = localStorage.getItem(PROFILE_STORAGE_KEY);
+    if (!raw) return { name: '', email: '', contact: '' };
+    const parsed = JSON.parse(raw);
+    return {
+      name: parsed.name || '',
+      email: parsed.email || '',
+      contact: parsed.contact || '',
+    };
+  } catch {
+    return { name: '', email: '', contact: '' };
+  }
+}
+
+// Code-split routes using React.lazy
+const DropZonePage = lazy(() => import('./pages/DropZonePage'));
+const AdminPage = lazy(() => import('./pages/AdminPage'));
+
+export default function App() {
+  const [channel, setChannel] = useState(null);
+  const [channelLoading, setChannelLoading] = useState(true);
+  const [refreshingChannel, setRefreshingChannel] = useState(false);
+  const [viewerCount, setViewerCount] = useState(1);
+  const [connected, setConnected] = useState(socket.connected);
+  const [profile, setProfile] = useState(loadStoredProfile);
+  const [profileModalOpen, setProfileModalOpen] = useState(false);
+  const [profilePrompt, setProfilePrompt] = useState('');
+
+  const handleSaveProfile = (nextProfile) => {
+    setProfile(nextProfile);
+    localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(nextProfile));
+    setProfilePrompt('');
+  };
+
+  const handleRequireProfile = () => {
+    setProfilePrompt('Please fill your Name, Email, and Contact first to claim a slot.');
+    setProfileModalOpen(true);
+  };
+
+  const fetchChannel = useCallback(async (force = false) => {
+    if (force) setRefreshingChannel(true);
+    try {
+      const data = await api.getChannel(force);
+      setChannel(data.channel);
+    } catch (err) {
+      console.error('Channel fetch failed:', err);
+    } finally {
+      setChannelLoading(false);
+      setRefreshingChannel(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchChannel(false);
+  }, [fetchChannel]);
+
+  useEffect(() => {
+    const onConnect = () => setConnected(true);
+    const onDisconnect = () => setConnected(false);
+    const onPresence = (payload) => {
+      if (typeof payload?.count === 'number') {
+        setViewerCount(payload.count);
+      }
+    };
+
+    socket.on('connect', onConnect);
+    socket.on('disconnect', onDisconnect);
+    socket.on('presence:count', onPresence);
+
+    return () => {
+      socket.off('connect', onConnect);
+      socket.off('disconnect', onDisconnect);
+      socket.off('presence:count', onPresence);
+    };
+  }, []);
+
+  return (
+    <BrowserRouter>
+      <div className="min-h-screen bg-[#09090b] text-zinc-100 flex flex-col">
+        <Navbar
+          viewerCount={viewerCount}
+          connected={connected}
+          channel={channel}
+          profile={profile}
+          onOpenProfile={() => {
+            setProfilePrompt('');
+            setProfileModalOpen(true);
+          }}
+        />
+
+        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-5 sm:px-6">
+          <Suspense fallback={<PageSkeleton />}>
+            <Routes>
+              <Route
+                path="/"
+                element={
+                  <DropZonePage
+                    channel={channel}
+                    channelLoading={channelLoading}
+                    refreshingChannel={refreshingChannel}
+                    onRefreshChannel={() => fetchChannel(true)}
+                    connected={connected}
+                    profile={profile}
+                    onRequireProfile={handleRequireProfile}
+                  />
+                }
+              />
+              <Route path="/admin" element={<AdminPage channel={channel} />} />
+            </Routes>
+          </Suspense>
+        </main>
+
+        <ViewerProfileModal
+          open={profileModalOpen}
+          onClose={() => {
+            setProfileModalOpen(false);
+            setProfilePrompt('');
+          }}
+          profile={profile}
+          onSave={handleSaveProfile}
+          promptMessage={profilePrompt}
+        />
+      </div>
+    </BrowserRouter>
+  );
+}

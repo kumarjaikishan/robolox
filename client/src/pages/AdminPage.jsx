@@ -1,0 +1,477 @@
+import { useEffect, useState } from 'react';
+import {
+  AlertCircle,
+  CheckCircle2,
+  Eye,
+  EyeOff,
+  Lock,
+  Plus,
+  ShieldCheck,
+  Trash2,
+  Trophy,
+  Unlock,
+} from 'lucide-react';
+import { api } from '../lib/api';
+import { socket } from '../lib/socket';
+import { formatTimestampWithSeconds } from '../lib/formatters';
+import { StatusBadge } from '../components/ui/StatusBadge';
+import { EmptyState } from '../components/ui/EmptyState';
+
+const ADMIN_KEY_STORAGE = 'dozplayz_admin_secret';
+const PRESET_SLOTS = [5, 10, 15, 25];
+
+export default function AdminPage({ channel = null }) {
+  const [secret, setSecret] = useState(() => sessionStorage.getItem(ADMIN_KEY_STORAGE) || '');
+  const [secretInput, setSecretInput] = useState('');
+  const [showSecret, setShowSecret] = useState(false);
+  const [authed, setAuthed] = useState(false);
+  const [authError, setAuthError] = useState('');
+
+  const [slots, setSlots] = useState([]);
+  const [loading, setLoading] = useState(false);
+
+  const [form, setForm] = useState({
+    title: '',
+    reward: '',
+    secretCode: '',
+    maxSlots: 5,
+  });
+  const [creating, setCreating] = useState(false);
+  const [actionMessage, setActionMessage] = useState(null);
+
+  const loadSlots = async (key) => {
+    setLoading(true);
+    try {
+      const data = await api.getAdminSlots(key);
+      setSlots(data.slots || []);
+      setAuthed(true);
+      socket.emit('admin:join', key);
+    } catch (err) {
+      setAuthed(false);
+      setAuthError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    if (secret) {
+      loadSlots(secret);
+    }
+  }, [secret]);
+
+  useEffect(() => {
+    const onAdminSlotUpdate = (updatedSlot) => {
+      if (!updatedSlot) return;
+      setSlots((prev) => {
+        const exists = prev.some((s) => s._id === updatedSlot._id);
+        if (!exists) return [updatedSlot, ...prev];
+        return prev.map((s) => (s._id === updatedSlot._id ? updatedSlot : s));
+      });
+    };
+
+    socket.on('admin:slot_update', onAdminSlotUpdate);
+    return () => {
+      socket.off('admin:slot_update', onAdminSlotUpdate);
+    };
+  }, []);
+
+  const handleLogin = async (e) => {
+    e.preventDefault();
+    setAuthError('');
+    try {
+      await api.verifyAdmin(secretInput.trim());
+      sessionStorage.setItem(ADMIN_KEY_STORAGE, secretInput.trim());
+      setSecret(secretInput.trim());
+    } catch (err) {
+      setAuthError(err.message);
+    }
+  };
+
+  const handleCreateSlot = async (e) => {
+    e.preventDefault();
+    setCreating(true);
+    setActionMessage(null);
+    try {
+      const { slot } = await api.createSlot(secret, {
+        title: form.title,
+        reward: form.reward,
+        secretCode: form.secretCode,
+        maxSlots: Number(form.maxSlots),
+      });
+      setSlots((prev) => [slot, ...prev.map((s) => ({ ...s, isActive: false }))]);
+      setForm({ title: '', reward: '', secretCode: '', maxSlots: 5 });
+      setActionMessage({
+        type: 'success',
+        text: `Created active slot "${slot.title}" with ${slot.maxSlots} winner slots.`,
+      });
+    } catch (err) {
+      setActionMessage({ type: 'error', text: err.message });
+    } finally {
+      setCreating(false);
+    }
+  };
+
+  const handleAnnounce = async (slotId) => {
+    try {
+      const { slot } = await api.announceWinners(secret, slotId);
+      setSlots((prev) => prev.map((s) => (s._id === slot._id ? slot : s)));
+      setActionMessage({
+        type: 'success',
+        text: `Winners announced publicly for "${slot.title}"!`,
+      });
+    } catch (err) {
+      setActionMessage({ type: 'error', text: err.message });
+    }
+  };
+
+  const handleToggleStatus = async (slot) => {
+    const nextStatus = slot.status === 'closed' ? 'open' : 'closed';
+    try {
+      const { slot: updated } = await api.updateSlotStatus(secret, slot._id, nextStatus);
+      setSlots((prev) => prev.map((s) => (s._id === updated._id ? updated : s)));
+    } catch (err) {
+      setActionMessage({ type: 'error', text: err.message });
+    }
+  };
+
+  const handleDelete = async (slotId) => {
+    try {
+      await api.deleteSlot(secret, slotId);
+      setSlots((prev) => prev.filter((s) => s._id !== slotId));
+    } catch (err) {
+      setActionMessage({ type: 'error', text: err.message });
+    }
+  };
+
+  if (!authed) {
+    return (
+      <div className="mx-auto max-w-md pt-6">
+        <section className="rounded-lg border border-zinc-800 bg-[#111113] p-6">
+          <div className="flex items-center gap-2.5">
+            {channel?.avatarUrl ? (
+              <img
+                src={channel.avatarUrl}
+                alt={channel.name || 'Doz Playz'}
+                className="h-9 w-9 rounded-full border border-zinc-800 object-cover bg-zinc-900"
+              />
+            ) : (
+              <div className="flex h-9 w-9 items-center justify-center rounded-full border border-zinc-800 bg-zinc-900 text-rose-500">
+                <ShieldCheck className="h-5 w-5" />
+              </div>
+            )}
+            <div>
+              <h1 className="text-base font-semibold tracking-tight text-zinc-100">
+                Channel Owner Console
+              </h1>
+              <p className="text-xs text-zinc-400">
+                Enter your admin secret to manage code drops
+              </p>
+            </div>
+          </div>
+
+          <form onSubmit={handleLogin} className="mt-4 space-y-3">
+            <div className="relative">
+              <input
+                type={showSecret ? 'text' : 'password'}
+                required
+                value={secretInput}
+                onChange={(e) => setSecretInput(e.target.value)}
+                placeholder="Admin secret (default: admin)"
+                className="w-full rounded-md border border-zinc-800 bg-zinc-950 py-2 pl-3 pr-10 font-mono text-sm text-zinc-100 placeholder:text-zinc-600 focus:border-rose-500 focus:outline-none focus:ring-1 focus:ring-rose-500"
+              />
+              <button
+                type="button"
+                onClick={() => setShowSecret((prev) => !prev)}
+                aria-label={showSecret ? 'Hide admin secret' : 'Show admin secret'}
+                className="absolute inset-y-0 right-0 flex items-center px-3 text-zinc-400 transition-colors hover:text-zinc-200 focus-visible:outline-none"
+              >
+                {showSecret ? (
+                  <EyeOff className="h-4 w-4" />
+                ) : (
+                  <Eye className="h-4 w-4" />
+                )}
+              </button>
+            </div>
+            {authError && <p className="text-xs text-rose-400">{authError}</p>}
+            <button
+              type="submit"
+              className="w-full rounded-md bg-rose-600 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-rose-500"
+            >
+              Unlock Owner Panel
+            </button>
+          </form>
+        </section>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-5">
+      {/* Create Slot Panel */}
+      <section className="rounded-lg border border-zinc-800 bg-[#111113] p-4 sm:p-5">
+        <div className="flex items-center justify-between border-b border-zinc-800/80 pb-3">
+          <div>
+            <span className="text-[11px] font-medium uppercase tracking-wider text-zinc-400">
+              Channel Owner • New Drop
+            </span>
+            <h1 className="mt-0.5 text-base font-semibold tracking-tight text-zinc-100">
+              Create Code Slot
+            </h1>
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              sessionStorage.removeItem(ADMIN_KEY_STORAGE);
+              setSecret('');
+              setAuthed(false);
+            }}
+            className="rounded-md border border-zinc-800 px-2.5 py-1 text-xs text-zinc-400 hover:bg-zinc-900 hover:text-zinc-200"
+          >
+            Lock
+          </button>
+        </div>
+
+        <form onSubmit={handleCreateSlot} className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-12">
+          <div className="sm:col-span-4">
+            <label className="block text-xs font-medium text-zinc-400 mb-1">
+              Drop Title
+            </label>
+            <input
+              type="text"
+              required
+              value={form.title}
+              onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))}
+              placeholder="e.g. Minecraft Realm Giveaway #4"
+              className="w-full rounded-md border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm text-zinc-100 placeholder:text-zinc-600 focus:border-rose-500 focus:outline-none"
+            />
+          </div>
+
+          <div className="sm:col-span-3">
+            <label className="block text-xs font-medium text-zinc-400 mb-1">
+              Reward Description
+            </label>
+            <input
+              type="text"
+              value={form.reward}
+              onChange={(e) => setForm((f) => ({ ...f, reward: e.target.value }))}
+              placeholder="e.g. 5x Gift Cards"
+              className="w-full rounded-md border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm text-zinc-100 placeholder:text-zinc-600 focus:border-rose-500 focus:outline-none"
+            />
+          </div>
+
+          <div className="sm:col-span-3">
+            <label className="block text-xs font-medium text-zinc-400 mb-1">
+              Real Secret Code
+            </label>
+            <input
+              type="text"
+              required
+              value={form.secretCode}
+              onChange={(e) => setForm((f) => ({ ...f, secretCode: e.target.value }))}
+              placeholder="DOZ-LIVE-777"
+              className="w-full rounded-md border border-zinc-800 bg-zinc-950 px-3 py-2 font-mono text-sm text-zinc-100 placeholder:text-zinc-600 focus:border-rose-500 focus:outline-none"
+            />
+          </div>
+
+          <div className="sm:col-span-2">
+            <label className="block text-xs font-medium text-zinc-400 mb-1">
+              Slot Limit
+            </label>
+            <input
+              type="number"
+              min={1}
+              max={500}
+              required
+              value={form.maxSlots}
+              onChange={(e) => setForm((f) => ({ ...f, maxSlots: e.target.value }))}
+              className="w-full rounded-md border border-zinc-800 bg-zinc-950 px-3 py-2 font-mono text-sm text-zinc-100 focus:border-rose-500 focus:outline-none"
+            />
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-3 sm:col-span-12 pt-1">
+            <div className="flex items-center gap-1.5">
+              <span className="text-xs text-zinc-500 mr-1">Quick slots:</span>
+              {PRESET_SLOTS.map((count) => (
+                <button
+                  key={count}
+                  type="button"
+                  onClick={() => setForm((f) => ({ ...f, maxSlots: count }))}
+                  className={`rounded border px-2 py-1 font-mono text-xs transition-colors ${
+                    Number(form.maxSlots) === count
+                      ? 'border-rose-500/50 bg-rose-500/10 text-rose-300'
+                      : 'border-zinc-800 bg-zinc-950 text-zinc-400 hover:bg-zinc-900'
+                  }`}
+                >
+                  {count}
+                </button>
+              ))}
+            </div>
+
+            <button
+              type="submit"
+              disabled={creating}
+              className="inline-flex items-center gap-1.5 rounded-md bg-rose-600 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-rose-500 disabled:opacity-50"
+            >
+              <Plus className="h-3.5 w-3.5" />
+              <span>{creating ? 'Launching...' : 'Launch Active Slot'}</span>
+            </button>
+          </div>
+        </form>
+
+        {actionMessage && (
+          <div
+            className={`mt-3 flex items-center gap-2 rounded-md border px-3 py-2 text-xs ${
+              actionMessage.type === 'error'
+                ? 'border-rose-500/30 bg-rose-500/10 text-rose-300'
+                : 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300'
+            }`}
+          >
+            {actionMessage.type === 'error' ? (
+              <AlertCircle className="h-4 w-4 shrink-0" />
+            ) : (
+              <CheckCircle2 className="h-4 w-4 shrink-0" />
+            )}
+            <span>{actionMessage.text}</span>
+          </div>
+        )}
+      </section>
+
+      {/* Slots & Live Entries Management */}
+      <section className="space-y-3">
+        <h2 className="text-sm font-semibold tracking-tight text-zinc-200">
+          All Drops & Registered Winners ({slots.length})
+        </h2>
+
+        {!loading && slots.length === 0 ? (
+          <EmptyState
+            icon={Trophy}
+            title="No code slots created yet"
+            description="Create your first slot above with a secret code and slot limit (5, 10, 15, etc.)."
+          />
+        ) : (
+          slots.map((slot) => {
+            const entries = slot.entries || [];
+            const isFull = slot.status === 'full' || entries.length >= slot.maxSlots;
+
+            return (
+              <div
+                key={slot._id}
+                className="rounded-lg border border-zinc-800 bg-[#111113] overflow-hidden"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-800/80 p-4">
+                  <div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h3 className="text-sm font-semibold text-zinc-100">{slot.title}</h3>
+                      {slot.isActive && (
+                        <span className="rounded border border-rose-500/30 bg-rose-500/10 px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wider text-rose-300">
+                          Active
+                        </span>
+                      )}
+                      <StatusBadge status={isFull ? 'full' : slot.status} />
+                      {slot.winnersAnnounced && (
+                        <StatusBadge status="announced" label="Announced" />
+                      )}
+                    </div>
+                    <p className="mt-1 text-xs text-zinc-400">
+                      Code:{' '}
+                      <span className="font-mono font-semibold text-zinc-200">
+                        {slot.secretCode}
+                      </span>{' '}
+                      • Claimed:{' '}
+                      <span className="font-mono tabular-nums text-zinc-200">
+                        {entries.length} / {slot.maxSlots}
+                      </span>
+                    </p>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => handleAnnounce(slot._id)}
+                      disabled={entries.length === 0 || slot.winnersAnnounced}
+                      className="inline-flex items-center gap-1.5 rounded-md bg-amber-500 px-3 py-1.5 text-xs font-semibold text-zinc-950 transition-colors hover:bg-amber-400 disabled:opacity-40 disabled:pointer-events-none"
+                    >
+                      <Trophy className="h-3.5 w-3.5" />
+                      <span>
+                        {slot.winnersAnnounced ? 'Winners Announced' : 'Announce Winners'}
+                      </span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => handleToggleStatus(slot)}
+                      className="inline-flex items-center gap-1 rounded-md border border-zinc-800 bg-zinc-900 px-2.5 py-1.5 text-xs text-zinc-300 hover:bg-zinc-800"
+                    >
+                      {slot.status === 'closed' ? (
+                        <>
+                          <Unlock className="h-3.5 w-3.5" />
+                          <span>Reopen</span>
+                        </>
+                      ) : (
+                        <>
+                          <Lock className="h-3.5 w-3.5" />
+                          <span>Close</span>
+                        </>
+                      )}
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => handleDelete(slot._id)}
+                      className="inline-flex items-center gap-1 rounded-md border border-zinc-800 bg-zinc-900 px-2.5 py-1.5 text-xs text-rose-400 hover:bg-rose-500/10"
+                      title="Delete slot"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                </div>
+
+                {entries.length > 0 ? (
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-left text-xs">
+                      <thead className="border-b border-zinc-800/70 bg-zinc-950/60 text-[11px] uppercase tracking-wider text-zinc-400">
+                        <tr>
+                          <th className="px-4 py-2 w-16">#</th>
+                          <th className="px-4 py-2">Name</th>
+                          <th className="px-4 py-2">Email</th>
+                          <th className="px-4 py-2">Contact</th>
+                          <th className="px-4 py-2 text-right">Timestamp (s)</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-zinc-800/60">
+                        {entries.map((entry) => (
+                          <tr key={entry._id || entry.serialNumber}>
+                            <td className="px-4 py-2 font-mono font-semibold tabular-nums text-rose-400">
+                              #{entry.serialNumber}
+                            </td>
+                            <td className="px-4 py-2 font-medium text-zinc-100">
+                              {entry.name}
+                            </td>
+                            <td className="px-4 py-2 font-mono text-zinc-300">
+                              {entry.email}
+                            </td>
+                            <td className="px-4 py-2 font-mono text-zinc-300">
+                              {entry.contact}
+                            </td>
+                            <td className="px-4 py-2 text-right font-mono tabular-nums text-emerald-400">
+                              {formatTimestampWithSeconds(entry.registeredAt)}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                ) : (
+                  <p className="px-4 py-3 text-xs text-zinc-500">
+                    No entries registered for this slot yet.
+                  </p>
+                )}
+              </div>
+            );
+          })
+        )}
+      </section>
+    </div>
+  );
+}
