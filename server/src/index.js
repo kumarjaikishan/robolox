@@ -9,7 +9,7 @@ import channelRoutes from './routes/channelRoutes.js';
 import slotRoutes from './routes/slotRoutes.js';
 import adminRoutes from './routes/adminRoutes.js';
 
-const PORT = Number(process.env.PORT) || 5000;
+const PORT = Number(process.env.PORT) || 5009;
 const ALLOWED_ORIGINS = [
   'http://localhost:5173',
   'http://127.0.0.1:5173',
