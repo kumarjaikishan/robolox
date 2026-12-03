@@ -49,6 +49,12 @@ export default function DropZonePage({
       setActiveSlot(newSlot);
     };
 
+    const onSlotUpdated = (updatedSlot) => {
+      setActiveSlot((prev) =>
+        prev && updatedSlot && prev._id === updatedSlot._id ? updatedSlot : prev
+      );
+    };
+
     const onSlotEntry = (payload) => {
       setActiveSlot((prev) => {
         if (!prev || prev._id !== payload.slotId) return prev;
@@ -92,6 +98,7 @@ export default function DropZonePage({
     };
 
     socket.on('slot:created', onSlotCreated);
+    socket.on('slot:updated', onSlotUpdated);
     socket.on('slot:entry', onSlotEntry);
     socket.on('slot:full', onSlotFull);
     socket.on('slot:status', onSlotStatus);
@@ -99,6 +106,7 @@ export default function DropZonePage({
 
     return () => {
       socket.off('slot:created', onSlotCreated);
+      socket.off('slot:updated', onSlotUpdated);
       socket.off('slot:entry', onSlotEntry);
       socket.off('slot:full', onSlotFull);
       socket.off('slot:status', onSlotStatus);

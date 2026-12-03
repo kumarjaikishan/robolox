@@ -64,6 +64,56 @@ router.post('/slots', async (req, res) => {
   }
 });
 
+// PUT /api/admin/slots/:id - Edit an existing slot's title, reward, secretCode, maxSlots
+router.put('/slots/:id', async (req, res) => {
+  try {
+    const { title, reward, secretCode, maxSlots } = req.body || {};
+    const slot = await Slot.findById(req.params.id);
+    if (!slot) {
+      return res.status(404).json({ error: 'Slot not found' });
+    }
+
+    if (!title?.trim() || !secretCode?.trim()) {
+      return res.status(400).json({ error: 'Title and secret code are required.' });
+    }
+
+    const parsedMax = Number(maxSlots);
+    if (!Number.isInteger(parsedMax) || parsedMax < 1 || parsedMax > 500) {
+      return res.status(400).json({ error: 'Slot limit must be an integer between 1 and 500.' });
+    }
+
+    if (parsedMax < slot.entries.length) {
+      return res.status(400).json({
+        error: `Cannot set slot limit below current claimed entries (${slot.entries.length}).`,
+      });
+    }
+
+    slot.title = String(title).trim();
+    slot.reward = reward?.trim() || 'Exclusive Viewer Drop';
+    slot.secretCode = String(secretCode).trim();
+    slot.maxSlots = parsedMax;
+
+    if (slot.status !== 'closed') {
+      slot.status = slot.entries.length >= slot.maxSlots ? 'full' : 'open';
+    }
+
+    await slot.save();
+
+    const io = req.app.get('io');
+    if (io) {
+      if (slot.isActive) {
+        io.emit('slot:updated', formatPublicSlot(slot.toObject()));
+      }
+      io.to('admin').emit('admin:slot_update', slot.toObject());
+    }
+
+    res.json({ slot });
+  } catch (err) {
+    console.error('[AdminUpdateSlot]', err);
+    res.status(500).json({ error: 'Failed to update slot' });
+  }
+});
+
 // POST /api/admin/slots/:id/announce - Announce winners publicly via Socket.IO
 router.post('/slots/:id/announce', async (req, res) => {
   try {

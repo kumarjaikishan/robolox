@@ -50,6 +50,13 @@ export const api = {
       body: JSON.stringify(payload),
     }),
 
+  updateSlot: (secret, slotId, payload) =>
+    request(`/api/admin/slots/${slotId}`, {
+      method: 'PUT',
+      headers: { 'x-admin-secret': secret },
+      body: JSON.stringify(payload),
+    }),
+
   announceWinners: (secret, slotId) =>
     request(`/api/admin/slots/${slotId}/announce`, {
       method: 'POST',

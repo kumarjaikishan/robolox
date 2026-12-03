@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react';
 import {
   AlertCircle,
+  Check,
   CheckCircle2,
   Eye,
   EyeOff,
   Lock,
   LogOut,
+  Pencil,
   Plus,
   ShieldCheck,
   Trash2,
@@ -17,6 +19,7 @@ import { socket } from '../lib/socket';
 import { formatTimestampWithSeconds } from '../lib/formatters';
 import { StatusBadge } from '../components/ui/StatusBadge';
 import { EmptyState } from '../components/ui/EmptyState';
+import { Modal } from '../components/ui/Modal';
 
 const ADMIN_KEY_STORAGE = 'dozplayz_admin_secret';
 const PRESET_SLOTS = [5, 10, 15, 25];
@@ -39,6 +42,15 @@ export default function AdminPage({ channel = null }) {
   });
   const [creating, setCreating] = useState(false);
   const [actionMessage, setActionMessage] = useState(null);
+  const [editingSlot, setEditingSlot] = useState(null);
+  const [editForm, setEditForm] = useState({
+    title: '',
+    reward: '',
+    secretCode: '',
+    maxSlots: 5,
+  });
+  const [savingEdit, setSavingEdit] = useState(false);
+  const [editError, setEditError] = useState('');
 
   const loadSlots = async (key) => {
     setLoading(true);
@@ -142,6 +154,42 @@ export default function AdminPage({ channel = null }) {
       setSlots((prev) => prev.filter((s) => s._id !== slotId));
     } catch (err) {
       setActionMessage({ type: 'error', text: err.message });
+    }
+  };
+
+  const openEditModal = (slot) => {
+    setEditingSlot(slot);
+    setEditForm({
+      title: slot.title || '',
+      reward: slot.reward || '',
+      secretCode: slot.secretCode || '',
+      maxSlots: slot.maxSlots || 5,
+    });
+    setEditError('');
+  };
+
+  const handleSaveEdit = async (e) => {
+    e.preventDefault();
+    if (!editingSlot) return;
+    setSavingEdit(true);
+    setEditError('');
+    try {
+      const { slot: updated } = await api.updateSlot(secret, editingSlot._id, {
+        title: editForm.title,
+        reward: editForm.reward,
+        secretCode: editForm.secretCode,
+        maxSlots: Number(editForm.maxSlots),
+      });
+      setSlots((prev) => prev.map((s) => (s._id === updated._id ? updated : s)));
+      setEditingSlot(null);
+      setActionMessage({
+        type: 'success',
+        text: `Updated drop "${updated.title}".`,
+      });
+    } catch (err) {
+      setEditError(err.message);
+    } finally {
+      setSavingEdit(false);
     }
   };
 
@@ -392,6 +440,15 @@ export default function AdminPage({ channel = null }) {
                   <div className="flex flex-wrap items-center gap-2">
                     <button
                       type="button"
+                      onClick={() => openEditModal(slot)}
+                      className="inline-flex items-center gap-1 rounded-md border border-zinc-800 bg-zinc-900 px-2.5 py-1.5 text-xs text-zinc-200 hover:bg-zinc-800"
+                    >
+                      <Pencil className="h-3.5 w-3.5" />
+                      <span>Edit</span>
+                    </button>
+
+                    <button
+                      type="button"
                       onClick={() => handleAnnounce(slot._id)}
                       disabled={entries.length === 0 || slot.winnersAnnounced}
                       className="inline-flex items-center gap-1.5 rounded-md bg-amber-500 px-3 py-1.5 text-xs font-semibold text-zinc-950 transition-colors hover:bg-amber-400 disabled:opacity-40 disabled:pointer-events-none"
@@ -476,6 +533,98 @@ export default function AdminPage({ channel = null }) {
           })
         )}
       </section>
+
+      <Modal
+        open={Boolean(editingSlot)}
+        onClose={() => setEditingSlot(null)}
+        title="Edit Drop"
+        subtitle={editingSlot ? `Editing "${editingSlot.title}"` : ''}
+        maxWidth="max-w-lg"
+      >
+        <form onSubmit={handleSaveEdit} className="space-y-3.5">
+          <div>
+            <label className="mb-1 block text-xs font-medium text-zinc-400">
+              Drop Title
+            </label>
+            <input
+              type="text"
+              required
+              value={editForm.title}
+              onChange={(e) => setEditForm((f) => ({ ...f, title: e.target.value }))}
+              className="w-full rounded-md border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm text-zinc-100 focus:border-rose-500 focus:outline-none"
+            />
+          </div>
+
+          <div>
+            <label className="mb-1 block text-xs font-medium text-zinc-400">
+              Reward Description
+            </label>
+            <input
+              type="text"
+              value={editForm.reward}
+              onChange={(e) => setEditForm((f) => ({ ...f, reward: e.target.value }))}
+              className="w-full rounded-md border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm text-zinc-100 focus:border-rose-500 focus:outline-none"
+            />
+          </div>
+
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div>
+              <label className="mb-1 block text-xs font-medium text-zinc-400">
+                Real Secret Code
+              </label>
+              <input
+                type="text"
+                required
+                value={editForm.secretCode}
+                onChange={(e) =>
+                  setEditForm((f) => ({ ...f, secretCode: e.target.value }))
+                }
+                className="w-full rounded-md border border-zinc-800 bg-zinc-950 px-3 py-2 font-mono text-sm text-zinc-100 focus:border-rose-500 focus:outline-none"
+              />
+            </div>
+
+            <div>
+              <label className="mb-1 block text-xs font-medium text-zinc-400">
+                Slot Limit
+              </label>
+              <input
+                type="number"
+                min={Math.max(1, editingSlot?.entries?.length || 1)}
+                max={500}
+                required
+                value={editForm.maxSlots}
+                onChange={(e) => setEditForm((f) => ({ ...f, maxSlots: e.target.value }))}
+                className="w-full rounded-md border border-zinc-800 bg-zinc-950 px-3 py-2 font-mono text-sm text-zinc-100 focus:border-rose-500 focus:outline-none"
+              />
+            </div>
+          </div>
+
+          {editError && (
+            <div className="flex items-center gap-2 rounded-md border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-300">
+              <AlertCircle className="h-4 w-4 shrink-0" />
+              <span>{editError}</span>
+            </div>
+          )}
+
+          <div className="flex items-center justify-end gap-2 pt-2">
+            <button
+              type="button"
+              onClick={() => setEditingSlot(null)}
+              className="rounded-md border border-zinc-800 bg-zinc-900 px-3.5 py-2 text-xs font-medium text-zinc-300 hover:bg-zinc-800"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={savingEdit}
+              className="inline-flex items-center gap-1.5 rounded-md bg-rose-600 px-4 py-2 text-xs font-semibold text-white hover:bg-rose-500 disabled:opacity-50"
+            >
+              <Check className="h-3.5 w-3.5" />
+              <span>{savingEdit ? 'Saving...' : 'Save Changes'}</span>
+            </button>
+          </div>
+        </form>
+      </Modal>
     </div>
   );
 }
