@@ -21,6 +21,8 @@ const app = express();
 const server = http.createServer(app);
 
 const io = new SocketIOServer(server, {
+  pingInterval: 10000,
+  pingTimeout: 5000,
   cors: {
     origin: ALLOWED_ORIGINS,
     methods: ['GET', 'POST', 'PATCH', 'DELETE'],
@@ -52,9 +54,12 @@ function broadcastTypingUsers() {
   io.emit('typing:users', { users: names });
 }
 
+function broadcastPresenceCount() {
+  io.emit('presence:count', { count: io.of('/').sockets.size });
+}
+
 io.on('connection', (socket) => {
-  const viewerCount = io.engine.clientsCount;
-  io.emit('presence:count', { count: viewerCount });
+  broadcastPresenceCount();
   socket.emit('typing:users', {
     users: Array.from(new Set(Array.from(typingUsers.values()).map((u) => u.name))),
   });
@@ -94,7 +99,7 @@ io.on('connection', (socket) => {
     if (typingUsers.delete(socket.id)) {
       broadcastTypingUsers();
     }
-    io.emit('presence:count', { count: io.engine.clientsCount });
+    broadcastPresenceCount();
   });
 });
 
