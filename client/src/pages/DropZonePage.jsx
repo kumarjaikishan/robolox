@@ -99,7 +99,8 @@ export default function DropZonePage({
     };
 
     const onTypingUsers = (payload) => {
-      setTypingUsers(Array.isArray(payload?.users) ? payload.users : []);
+      const list = Array.isArray(payload?.typers) ? payload.typers : [];
+      setTypingUsers(list.filter((t) => t.id !== socket.id).map((t) => t.name));
     };
 
     socket.on('slot:created', onSlotCreated);

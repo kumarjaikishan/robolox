@@ -2,18 +2,10 @@ import { Clock, Hash, Wifi, WifiOff } from 'lucide-react';
 import { formatTimestampWithSeconds } from '../lib/formatters';
 import { EmptyState } from './ui/EmptyState';
 
-function formatTypingLabel(users = []) {
-  if (users.length === 0) return '';
-  if (users.length === 1) return `${users[0]} is typing a code...`;
-  if (users.length === 2) return `${users[0]} and ${users[1]} are typing...`;
-  return `${users[0]}, ${users[1]} and ${users.length - 2} ${
-    users.length - 2 === 1 ? 'other' : 'others'
-  } are typing...`;
-}
-
 export function LiveEntriesFeed({ slot, connected = false, typingUsers = [] }) {
   const entries = slot?.entries || [];
-  const typingLabel = formatTypingLabel(typingUsers);
+  const visibleTypers = typingUsers.slice(0, 5);
+  const extraTypersCount = Math.max(0, typingUsers.length - 5);
 
   return (
     <section className="relative overflow-hidden rounded-lg border border-zinc-800/90 bg-[#0d0d10]/90 backdrop-blur-xs">
@@ -112,14 +104,26 @@ export function LiveEntriesFeed({ slot, connected = false, typingUsers = [] }) {
         </div>
       )}
 
-      {typingLabel && (
-        <div className="flex items-center gap-2 border-t border-zinc-800/80 bg-zinc-950/60 px-4 py-2 text-xs text-emerald-400 sm:px-5">
-          <span className="inline-flex items-center gap-1">
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-bounce [animation-delay:-0.2s]" />
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-bounce [animation-delay:-0.1s]" />
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-bounce" />
-          </span>
-          <span className="font-medium">{typingLabel}</span>
+      {visibleTypers.length > 0 && (
+        <div className="space-y-1.5 border-t border-zinc-800/80 bg-zinc-950/60 px-4 py-2.5 text-xs sm:px-5">
+          {visibleTypers.map((name, idx) => (
+            <div key={`${name}-${idx}`} className="flex items-center gap-2">
+              <span className="inline-flex items-center gap-1 shrink-0">
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-bounce [animation-delay:-0.2s]" />
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-bounce [animation-delay:-0.1s]" />
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-bounce" />
+              </span>
+              <span className="truncate text-zinc-400">
+                <span className="font-display font-bold text-amber-300">{name}</span>{' '}
+                is typing a code...
+              </span>
+            </div>
+          ))}
+          {extraTypersCount > 0 && (
+            <p className="pl-6 font-mono text-[11px] font-medium text-rose-400">
+              + {extraTypersCount} more typing...
+            </p>
+          )}
         </div>
       )}
     </section>

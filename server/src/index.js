@@ -49,9 +49,17 @@ app.use('/api/admin', adminRoutes);
 
 const typingUsers = new Map(); // socket.id -> { name, timer }
 
+function getTypingPayload() {
+  return {
+    typers: Array.from(typingUsers.entries()).map(([id, u]) => ({
+      id,
+      name: u.name,
+    })),
+  };
+}
+
 function broadcastTypingUsers() {
-  const names = Array.from(new Set(Array.from(typingUsers.values()).map((u) => u.name)));
-  io.emit('typing:users', { users: names });
+  io.emit('typing:users', getTypingPayload());
 }
 
 function broadcastPresenceCount() {
@@ -60,9 +68,7 @@ function broadcastPresenceCount() {
 
 io.on('connection', (socket) => {
   broadcastPresenceCount();
-  socket.emit('typing:users', {
-    users: Array.from(new Set(Array.from(typingUsers.values()).map((u) => u.name))),
-  });
+  socket.emit('typing:users', getTypingPayload());
 
   socket.on('admin:join', (secret) => {
     if (secret && secret === 'kishan') {
