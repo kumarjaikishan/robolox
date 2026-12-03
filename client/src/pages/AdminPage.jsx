@@ -13,6 +13,7 @@ import {
   Trash2,
   Trophy,
   Unlock,
+  X,
 } from 'lucide-react';
 import { api } from '../lib/api';
 import { socket } from '../lib/socket';
@@ -72,6 +73,12 @@ export default function AdminPage({ channel = null }) {
       loadSlots(secret);
     }
   }, [secret]);
+
+  useEffect(() => {
+    if (!actionMessage) return;
+    const timer = setTimeout(() => setActionMessage(null), 4000);
+    return () => clearTimeout(timer);
+  }, [actionMessage]);
 
   useEffect(() => {
     const onAdminSlotUpdate = (updatedSlot) => {
@@ -373,18 +380,28 @@ export default function AdminPage({ channel = null }) {
 
         {actionMessage && (
           <div
-            className={`mt-3 flex items-center gap-2 rounded-md border px-3 py-2 text-xs ${
+            className={`mt-3 flex items-center justify-between gap-2 rounded-md border px-3 py-2 text-xs ${
               actionMessage.type === 'error'
                 ? 'border-rose-500/30 bg-rose-500/10 text-rose-300'
                 : 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300'
             }`}
           >
-            {actionMessage.type === 'error' ? (
-              <AlertCircle className="h-4 w-4 shrink-0" />
-            ) : (
-              <CheckCircle2 className="h-4 w-4 shrink-0" />
-            )}
-            <span>{actionMessage.text}</span>
+            <div className="flex items-center gap-2">
+              {actionMessage.type === 'error' ? (
+                <AlertCircle className="h-4 w-4 shrink-0" />
+              ) : (
+                <CheckCircle2 className="h-4 w-4 shrink-0" />
+              )}
+              <span>{actionMessage.text}</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setActionMessage(null)}
+              aria-label="Dismiss message"
+              className="rounded p-0.5 opacity-70 transition-opacity hover:opacity-100"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
           </div>
         )}
       </section>
