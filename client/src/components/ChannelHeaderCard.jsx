@@ -13,24 +13,25 @@ export function ChannelHeaderCard({ channel, loading, refreshing, onRefresh }) {
   if (!channel) return null;
 
   return (
-    <section className="rounded-lg border border-zinc-800 bg-[#111113] p-4 sm:p-5">
+    <section className="relative overflow-hidden rounded-lg border border-zinc-800/90 bg-[#0d0d10]/90 p-4 backdrop-blur-xs sm:p-5">
+      <div className="h-[2px] w-full bg-gradient-to-r from-rose-600 via-rose-500/60 to-transparent absolute top-0 left-0" />
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-start gap-3.5 min-w-0">
+        <div className="flex items-start gap-4 min-w-0">
           {channel.avatarUrl ? (
             <img
               src={channel.avatarUrl}
               alt={channel.name}
-              className="h-12 w-12 shrink-0 rounded-full border border-zinc-800 object-cover bg-zinc-900"
+              className="h-14 w-14 shrink-0 rounded-full border-2 border-rose-500/60 object-cover bg-zinc-900 shadow-[0_0_20px_rgba(225,29,72,0.2)]"
             />
           ) : (
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-zinc-800 bg-zinc-900 text-rose-500">
+            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full border-2 border-rose-500/60 bg-zinc-900 text-rose-500">
               <Youtube className="h-6 w-6" />
             </div>
           )}
 
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-base font-semibold tracking-tight text-zinc-100 truncate">
+              <h1 className="font-display text-lg font-bold tracking-tight text-zinc-100 truncate">
                 {channel.name}
               </h1>
               <span className="rounded-md border border-zinc-800 bg-zinc-900 px-1.5 py-0.5 font-mono text-[11px] text-zinc-400">
@@ -44,19 +45,6 @@ export function ChannelHeaderCard({ channel, loading, refreshing, onRefresh }) {
             <p className="mt-1 text-xs leading-relaxed text-zinc-400 line-clamp-2">
               {channel.tagline || channel.description}
             </p>
-
-            {channel.games?.length > 0 && (
-              <div className="mt-2 flex flex-wrap gap-1.5">
-                {channel.games.map((game) => (
-                  <span
-                    key={game}
-                    className="rounded border border-zinc-800/90 bg-zinc-900/60 px-2 py-0.5 text-[11px] text-zinc-400"
-                  >
-                    {game}
-                  </span>
-                ))}
-              </div>
-            )}
           </div>
         </div>
 

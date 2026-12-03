@@ -88,52 +88,77 @@ export default function App() {
 
   return (
     <BrowserRouter>
-      <div className="min-h-screen bg-[#09090b] text-zinc-100 flex flex-col">
-        <Navbar
-          viewerCount={viewerCount}
-          connected={connected}
-          channel={channel}
-          profile={profile}
-          onOpenProfile={() => {
-            setProfilePrompt('');
-            setProfileModalOpen(true);
-          }}
-        />
+      <div className="relative min-h-screen bg-[#09090b] text-zinc-100 flex flex-col overflow-x-hidden">
+        {/* Gaming Arena Background + Dark Charcoal Overlay */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none fixed inset-0 z-0"
+        >
+          <div
+            className="absolute inset-0 opacity-75"
+            style={{
+              backgroundImage: "url('/gaming-bg.jpg')",
+              backgroundRepeat: 'no-repeat',
+              backgroundSize: 'cover',
+              backgroundPosition: 'center',
+            }}
+          />
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                'radial-gradient(ellipse 85% 50% at 50% 0%, rgba(225, 29, 72, 0.14), transparent 70%), linear-gradient(180deg, rgba(9, 9, 11, 0.45) 0%, rgba(9, 9, 11, 0.78) 55%, rgba(9, 9, 11, 0.94) 100%)',
+            }}
+          />
+        </div>
 
-        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-5 sm:px-6">
-          <Suspense fallback={<PageSkeleton />}>
-            <Routes>
-              <Route
-                path="/"
-                element={
-                  <DropZonePage
-                    channel={channel}
-                    channelLoading={channelLoading}
-                    refreshingChannel={refreshingChannel}
-                    onRefreshChannel={() => fetchChannel(true)}
-                    connected={connected}
-                    profile={profile}
-                    onRequireProfile={handleRequireProfile}
-                  />
-                }
-              />
-              <Route path="/admin" element={<AdminPage channel={channel} />} />
-            </Routes>
-          </Suspense>
-        </main>
+        <div className="relative z-10 flex min-h-screen flex-col">
+          <Navbar
+            viewerCount={viewerCount}
+            connected={connected}
+            channel={channel}
+            profile={profile}
+            onOpenProfile={() => {
+              setProfilePrompt('');
+              setProfileModalOpen(true);
+            }}
+          />
 
-        <ViewerProfileModal
-          open={profileModalOpen}
-          onClose={() => {
-            setProfileModalOpen(false);
-            setProfilePrompt('');
-          }}
-          profile={profile}
-          onSave={handleSaveProfile}
-          promptMessage={profilePrompt}
-        />
+          <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-5 sm:px-6">
+            <Suspense fallback={<PageSkeleton />}>
+              <Routes>
+                <Route
+                  path="/"
+                  element={
+                    <DropZonePage
+                      channel={channel}
+                      channelLoading={channelLoading}
+                      refreshingChannel={refreshingChannel}
+                      onRefreshChannel={() => fetchChannel(true)}
+                      connected={connected}
+                      profile={profile}
+                      onRequireProfile={handleRequireProfile}
+                    />
+                  }
+                />
+                <Route path="/admin" element={<AdminPage channel={channel} />} />
+              </Routes>
+            </Suspense>
+          </main>
 
-        <Footer />
+          <ViewerProfileModal
+            open={profileModalOpen}
+            onClose={() => {
+              setProfileModalOpen(false);
+              setProfilePrompt('');
+            }}
+            profile={profile}
+            onSave={handleSaveProfile}
+            promptMessage={profilePrompt}
+          />
+
+          <Footer />
+        </div>
       </div>
     </BrowserRouter>
   );

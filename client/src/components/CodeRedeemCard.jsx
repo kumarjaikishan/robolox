@@ -91,13 +91,14 @@ export function CodeRedeemCard({ slot, profile, onRedeem, onRequireProfile }) {
   };
 
   return (
-    <section className="rounded-lg border border-zinc-800 bg-[#111113] p-4 sm:p-5">
+    <section className="relative overflow-hidden rounded-lg border border-zinc-800/90 bg-[#0d0d10]/90 p-4 backdrop-blur-xs sm:p-5">
+      <div className="h-[2px] w-full bg-gradient-to-r from-rose-600 via-rose-500/60 to-transparent absolute top-0 left-0" />
       <div className="flex items-start justify-between gap-3 border-b border-zinc-800/80 pb-3">
         <div>
-          <span className="text-[11px] font-medium uppercase tracking-wider text-zinc-400">
+          <span className="font-mono text-[11px] font-medium uppercase tracking-wider text-rose-400">
             Live Giveaway • Redeem Drop Code
           </span>
-          <h2 className="mt-0.5 text-base font-semibold tracking-tight text-zinc-100">
+          <h2 className="font-display mt-0.5 text-lg font-bold tracking-tight text-zinc-100">
             {slot.title}
           </h2>
           {slot.reward && (
@@ -107,23 +108,44 @@ export function CodeRedeemCard({ slot, profile, onRedeem, onRequireProfile }) {
         <StatusBadge status={isFull ? 'full' : slot.status} />
       </div>
 
-      {/* Live Slot Counter & Progress */}
+      {/* Live Slot Counter & Segmented Gaming Progress */}
       <div className="mt-4">
         <div className="flex items-center justify-between text-xs">
-          <span className="text-zinc-400">Claimed Slots</span>
-          <span className="font-mono font-semibold tabular-nums text-zinc-100">
+          <span className="text-zinc-400 uppercase tracking-wider text-[11px] font-medium">
+            Claimed Slots
+          </span>
+          <span className="font-display text-sm font-bold tabular-nums text-zinc-100">
             {slot.filledCount} / {slot.maxSlots}
-            {isFull ? ' (FULL)' : ` • ${slot.remainingSlots} left`}
           </span>
         </div>
-        <div className="mt-2 h-2 w-full overflow-hidden rounded-md bg-zinc-900 border border-zinc-800/80">
-          <div
-            className={`h-full transition-all duration-300 ${
-              isFull ? 'bg-rose-500' : 'bg-emerald-500'
-            }`}
-            style={{ width: `${progressPct}%` }}
-          />
-        </div>
+        {slot.maxSlots <= 15 ? (
+          <div className="mt-2 grid gap-1.5" style={{ gridTemplateColumns: `repeat(${slot.maxSlots}, minmax(0, 1fr))` }}>
+            {Array.from({ length: slot.maxSlots }, (_, idx) => {
+              const filled = idx < slot.filledCount;
+              return (
+                <div
+                  key={idx}
+                  className={`h-2 rounded-xs transition-all duration-300 ${
+                    filled
+                      ? isFull
+                        ? 'bg-rose-500 shadow-[0_0_8px_rgba(244,63,94,0.45)]'
+                        : 'bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.4)]'
+                      : 'bg-zinc-900 border border-zinc-800'
+                  }`}
+                />
+              );
+            })}
+          </div>
+        ) : (
+          <div className="mt-2 h-2 w-full overflow-hidden rounded-md bg-zinc-900 border border-zinc-800/80">
+            <div
+              className={`h-full transition-all duration-300 ${
+                isFull ? 'bg-rose-500' : 'bg-emerald-500'
+              }`}
+              style={{ width: `${progressPct}%` }}
+            />
+          </div>
+        )}
       </div>
 
       {/* Redemption Form */}

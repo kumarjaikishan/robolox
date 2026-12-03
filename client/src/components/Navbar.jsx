@@ -18,7 +18,7 @@ export function Navbar({
   return (
     <header className="sticky top-0 z-30 border-b border-zinc-800/80 bg-[#09090b]/95 backdrop-blur-sm">
       <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-2 px-3 sm:px-6">
-        <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+        <div className="flex items-center min-w-0">
           <NavLink
             to="/"
             className="flex items-center gap-2 text-xs font-semibold tracking-tight text-zinc-100 sm:gap-2.5 sm:text-sm"
@@ -34,10 +34,13 @@ export function Navbar({
                 DP
               </span>
             )}
-            <span className="truncate">Doz Playz</span>
+            <div className="flex flex-col min-w-0 leading-tight">
+              <span className="truncate">Doz Playz</span>
+              <span className="hidden text-[10px] font-normal text-zinc-400 sm:block">
+                Live Code Drops
+              </span>
+            </div>
           </NavLink>
-          <span className="hidden text-xs text-zinc-600 sm:inline">/</span>
-          <span className="hidden text-xs text-zinc-400 sm:inline">Live Code Drops</span>
         </div>
 
         <nav className="flex items-center gap-0.5 sm:gap-1">

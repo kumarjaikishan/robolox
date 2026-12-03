@@ -16,11 +16,11 @@ export function LiveEntriesFeed({ slot, connected = false, typingUsers = [] }) {
   const typingLabel = formatTypingLabel(typingUsers);
 
   return (
-    <section className="rounded-lg border border-zinc-800 bg-[#111113]">
+    <section className="relative overflow-hidden rounded-lg border border-zinc-800/90 bg-[#0d0d10]/90 backdrop-blur-xs">
       <div className="flex items-center justify-between border-b border-zinc-800/80 px-4 py-3 sm:px-5">
         <div>
           <div className="flex flex-wrap items-center gap-2">
-            <h3 className="text-sm font-semibold tracking-tight text-zinc-100">
+            <h3 className="font-display text-base font-bold tracking-tight text-zinc-100">
               Live Registered Entries
             </h3>
             {slot?.title && (

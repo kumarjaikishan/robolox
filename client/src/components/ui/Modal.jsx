@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 
 export function Modal({ open, onClose, title, subtitle, maxWidth = 'max-w-3xl', children }) {
@@ -21,7 +22,7 @@ export function Modal({ open, onClose, title, subtitle, maxWidth = 'max-w-3xl', 
 
   if (!open) return null;
 
-  return (
+  return createPortal(
     <div
       className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6"
       role="dialog"
@@ -68,6 +69,7 @@ export function Modal({ open, onClose, title, subtitle, maxWidth = 'max-w-3xl', 
 
         <div className="overflow-y-auto p-5">{children}</div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

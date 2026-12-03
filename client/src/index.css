@@ -10,6 +10,10 @@
   code, pre, .font-mono {
     font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   }
+
+  .font-display {
+    font-family: 'Chakra Petch', 'Inter', sans-serif;
+  }
 }
 
 @keyframes badge-breathe {
