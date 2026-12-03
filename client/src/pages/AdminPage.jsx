@@ -177,7 +177,7 @@ export default function AdminPage({ channel = null }) {
                 required
                 value={secretInput}
                 onChange={(e) => setSecretInput(e.target.value)}
-                placeholder="Admin secret (default: admin)"
+                placeholder="Enter admin secret"
                 className="w-full rounded-md border border-zinc-800 bg-zinc-950 py-2 pl-3 pr-10 font-mono text-sm text-zinc-100 placeholder:text-zinc-600 focus:border-rose-500 focus:outline-none focus:ring-1 focus:ring-rose-500"
               />
               <button

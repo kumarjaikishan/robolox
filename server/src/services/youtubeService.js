@@ -1,7 +1,7 @@
 import { ChannelCache } from '../models/ChannelCache.js';
 
 const CHANNEL_HANDLE = '@dozplayz';
-const CHANNEL_URL = process.env.YOUTUBE_CHANNEL_URL || 'https://www.youtube.com/@dozplayz';
+const CHANNEL_URL = 'https://www.youtube.com/@dozplayz';
 const CACHE_TTL_MS = 15 * 60 * 1000; // 15 minutes
 
 const FALLBACK_CHANNEL = {
