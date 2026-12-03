@@ -17,33 +17,34 @@ export function Navbar({
 
   return (
     <header className="sticky top-0 z-30 border-b border-zinc-800/80 bg-[#09090b]/95 backdrop-blur-sm">
-      <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4 sm:px-6">
-        <div className="flex items-center gap-3">
+      <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-2 px-3 sm:px-6">
+        <div className="flex items-center gap-2 sm:gap-3 min-w-0">
           <NavLink
             to="/"
-            className="flex items-center gap-2.5 text-sm font-semibold tracking-tight text-zinc-100"
+            className="flex items-center gap-2 text-xs font-semibold tracking-tight text-zinc-100 sm:gap-2.5 sm:text-sm"
           >
             {channel?.avatarUrl ? (
               <img
                 src={channel.avatarUrl}
                 alt={channel.name || 'Doz Playz'}
-                className="h-7 w-7 rounded-full border border-zinc-800 object-cover bg-zinc-900"
+                className="h-7 w-7 shrink-0 rounded-full border border-zinc-800 object-cover bg-zinc-900"
               />
             ) : (
-              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-rose-600 text-xs font-bold text-white">
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-rose-600 text-xs font-bold text-white">
                 DP
               </span>
             )}
-            <span>Doz Playz</span>
+            <span className="truncate">Doz Playz</span>
           </NavLink>
           <span className="hidden text-xs text-zinc-600 sm:inline">/</span>
           <span className="hidden text-xs text-zinc-400 sm:inline">Live Code Drops</span>
         </div>
 
-        <nav className="flex items-center gap-1">
+        <nav className="flex items-center gap-0.5 sm:gap-1">
           <NavLink to="/" end className={navLinkClass}>
             <Radio className="h-3.5 w-3.5" />
-            <span>Drop Zone</span>
+            <span className="hidden sm:inline">Drop Zone</span>
+            <span className="sm:hidden">Drop</span>
           </NavLink>
           <NavLink to="/admin" className={navLinkClass}>
             <ShieldCheck className="h-3.5 w-3.5" />
@@ -51,17 +52,17 @@ export function Navbar({
           </NavLink>
         </nav>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5 sm:gap-2">
           {onOpenProfile && (
             <button
               type="button"
               onClick={onOpenProfile}
-              className="inline-flex items-center gap-1.5 rounded-md border border-zinc-800 bg-zinc-900/70 px-2.5 py-1 text-xs font-medium text-zinc-200 transition-colors hover:bg-zinc-800 hover:text-white active:scale-[0.98]"
+              className="inline-flex items-center gap-1.5 rounded-md border border-zinc-800 bg-zinc-900/70 px-2 py-1 text-xs font-medium text-zinc-200 transition-colors hover:bg-zinc-800 hover:text-white active:scale-[0.98] sm:px-2.5"
               title={profile?.name ? 'Edit your contact profile' : 'Add your contact details'}
             >
-              <User className="h-3.5 w-3.5 text-rose-400" />
-              <span className="max-w-[110px] truncate">
-                {profile?.name || 'Add Details'}
+              <User className="h-3.5 w-3.5 shrink-0 text-rose-400" />
+              <span className="max-w-[72px] truncate sm:max-w-[110px]">
+                {profile?.name || 'Profile'}
               </span>
             </button>
           )}

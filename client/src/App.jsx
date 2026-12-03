@@ -3,6 +3,7 @@ import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { api } from './lib/api';
 import { socket } from './lib/socket';
 import { Navbar } from './components/Navbar';
+import { Footer } from './components/Footer';
 import { PageSkeleton } from './components/ui/SkeletonBlock';
 import { ViewerProfileModal } from './components/ViewerProfileModal';
 
@@ -131,6 +132,8 @@ export default function App() {
           onSave={handleSaveProfile}
           promptMessage={profilePrompt}
         />
+
+        <Footer />
       </div>
     </BrowserRouter>
   );

@@ -493,29 +493,29 @@ export default function AdminPage({ channel = null }) {
                     <table className="w-full text-left text-xs">
                       <thead className="border-b border-zinc-800/70 bg-zinc-950/60 text-[11px] uppercase tracking-wider text-zinc-400">
                         <tr>
-                          <th className="px-4 py-2 w-16">#</th>
-                          <th className="px-4 py-2">Name</th>
-                          <th className="px-4 py-2">Email</th>
-                          <th className="px-4 py-2">Contact</th>
-                          <th className="px-4 py-2 text-right">Timestamp (s)</th>
+                          <th className="px-3 py-2 w-12 sm:px-4 sm:w-16">#</th>
+                          <th className="px-3 py-2 sm:px-4">Name</th>
+                          <th className="px-3 py-2 sm:px-4">Email</th>
+                          <th className="px-3 py-2 sm:px-4">Contact</th>
+                          <th className="px-3 py-2 text-right whitespace-nowrap sm:px-4">Timestamp (s)</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-zinc-800/60">
                         {entries.map((entry) => (
                           <tr key={entry._id || entry.serialNumber}>
-                            <td className="px-4 py-2 font-mono font-semibold tabular-nums text-rose-400">
+                            <td className="px-3 py-2 font-mono font-semibold tabular-nums text-rose-400 sm:px-4">
                               #{entry.serialNumber}
                             </td>
-                            <td className="px-4 py-2 font-medium text-zinc-100">
+                            <td className="px-3 py-2 font-medium whitespace-nowrap text-zinc-100 sm:px-4">
                               {entry.name}
                             </td>
-                            <td className="px-4 py-2 font-mono text-zinc-300">
+                            <td className="px-3 py-2 font-mono whitespace-nowrap text-zinc-300 sm:px-4">
                               {entry.email}
                             </td>
-                            <td className="px-4 py-2 font-mono text-zinc-300">
+                            <td className="px-3 py-2 font-mono whitespace-nowrap text-zinc-300 sm:px-4">
                               {entry.contact}
                             </td>
-                            <td className="px-4 py-2 text-right font-mono tabular-nums text-emerald-400">
+                            <td className="px-3 py-2 text-right font-mono tabular-nums whitespace-nowrap text-emerald-400 sm:px-4">
                               {formatTimestampWithSeconds(entry.registeredAt)}
                             </td>
                           </tr>

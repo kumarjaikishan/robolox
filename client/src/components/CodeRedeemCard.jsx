@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { KeyRound, Lock } from 'lucide-react';
+import { socket } from '../lib/socket';
 import { StatusBadge } from './ui/StatusBadge';
 import { EmptyState } from './ui/EmptyState';
 import { StatusModal } from './ui/StatusModal';
@@ -8,6 +9,33 @@ export function CodeRedeemCard({ slot, profile, onRedeem, onRequireProfile }) {
   const [code, setCode] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [feedback, setFeedback] = useState(null);
+  const typingTimeoutRef = useRef(null);
+
+  useEffect(() => {
+    return () => {
+      if (typingTimeoutRef.current) clearTimeout(typingTimeoutRef.current);
+      if (profile?.name) {
+        socket.emit('code:typing', { name: profile.name, typing: false });
+      }
+    };
+  }, [profile?.name]);
+
+  const emitTyping = (value) => {
+    const name = profile?.name?.trim();
+    if (!name) return;
+
+    if (typingTimeoutRef.current) clearTimeout(typingTimeoutRef.current);
+
+    if (!value.trim()) {
+      socket.emit('code:typing', { name, typing: false });
+      return;
+    }
+
+    socket.emit('code:typing', { name, typing: true });
+    typingTimeoutRef.current = setTimeout(() => {
+      socket.emit('code:typing', { name, typing: false });
+    }, 2000);
+  };
 
   if (!slot) {
     return (
@@ -36,6 +64,11 @@ export function CodeRedeemCard({ slot, profile, onRedeem, onRequireProfile }) {
     if (!profileReady) {
       onRequireProfile?.();
       return;
+    }
+
+    if (typingTimeoutRef.current) clearTimeout(typingTimeoutRef.current);
+    if (profile?.name) {
+      socket.emit('code:typing', { name: profile.name, typing: false });
     }
 
     setSubmitting(true);
@@ -99,11 +132,20 @@ export function CodeRedeemCard({ slot, profile, onRedeem, onRequireProfile }) {
           <label className="block text-xs font-medium text-zinc-400 mb-1">
             Paste Secret Code from YouTube
           </label>
-          <div className="flex gap-2">
+          <div className="flex flex-col gap-2 sm:flex-row">
             <input
               type="text"
               value={code}
-              onChange={(e) => setCode(e.target.value)}
+              onChange={(e) => {
+                const val = e.target.value;
+                setCode(val);
+                emitTyping(val);
+              }}
+              onBlur={() => {
+                if (profile?.name) {
+                  socket.emit('code:typing', { name: profile.name, typing: false });
+                }
+              }}
               disabled={isFull || isClosed || submitting}
               placeholder={
                 isFull
@@ -112,12 +154,12 @@ export function CodeRedeemCard({ slot, profile, onRedeem, onRequireProfile }) {
                   ? 'Slot is closed'
                   : 'Paste code here (e.g. DOZ-PLAYZ-99)'
               }
-              className="flex-1 rounded-md border border-zinc-800 bg-zinc-950 px-3 py-2 font-mono text-sm text-zinc-100 placeholder:text-zinc-600 focus:border-rose-500 focus:outline-none focus:ring-1 focus:ring-rose-500 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="w-full flex-1 rounded-md border border-zinc-800 bg-zinc-950 px-3 py-2.5 font-mono text-sm text-zinc-100 placeholder:text-zinc-600 focus:border-rose-500 focus:outline-none focus:ring-1 focus:ring-rose-500 disabled:opacity-50 disabled:cursor-not-allowed sm:py-2"
             />
             <button
               type="submit"
               disabled={!code.trim() || isFull || isClosed || submitting}
-              className="inline-flex shrink-0 items-center gap-1.5 rounded-md bg-rose-600 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-rose-500 active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none"
+              className="inline-flex w-full shrink-0 items-center justify-center gap-1.5 rounded-md bg-rose-600 px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-rose-500 active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none sm:w-auto sm:py-2"
             >
               {isFull || isClosed ? (
                 <>

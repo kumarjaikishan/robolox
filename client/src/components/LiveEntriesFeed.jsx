@@ -2,8 +2,18 @@ import { Clock, Hash, Wifi, WifiOff } from 'lucide-react';
 import { formatTimestampWithSeconds } from '../lib/formatters';
 import { EmptyState } from './ui/EmptyState';
 
-export function LiveEntriesFeed({ slot, connected = false }) {
+function formatTypingLabel(users = []) {
+  if (users.length === 0) return '';
+  if (users.length === 1) return `${users[0]} is typing a code...`;
+  if (users.length === 2) return `${users[0]} and ${users[1]} are typing...`;
+  return `${users[0]}, ${users[1]} and ${users.length - 2} ${
+    users.length - 2 === 1 ? 'other' : 'others'
+  } are typing...`;
+}
+
+export function LiveEntriesFeed({ slot, connected = false, typingUsers = [] }) {
   const entries = slot?.entries || [];
+  const typingLabel = formatTypingLabel(typingUsers);
 
   return (
     <section className="rounded-lg border border-zinc-800 bg-[#111113]">
@@ -66,15 +76,15 @@ export function LiveEntriesFeed({ slot, connected = false }) {
           <table className="w-full text-left text-xs">
             <thead className="border-b border-zinc-800/80 bg-zinc-950/60 text-[11px] font-medium uppercase tracking-wider text-zinc-400">
               <tr>
-                <th className="px-4 py-2.5 w-16">
+                <th className="px-3 py-2.5 w-14 sm:px-4 sm:w-16">
                   <span className="inline-flex items-center gap-1">
                     <Hash className="h-3 w-3" />
                     Serial
                   </span>
                 </th>
-                <th className="px-4 py-2.5">Viewer Name</th>
-                <th className="px-4 py-2.5 hidden sm:table-cell">Contact</th>
-                <th className="px-4 py-2.5 text-right">Time (HH:MM:SS)</th>
+                <th className="px-3 py-2.5 sm:px-4">Viewer Name</th>
+                <th className="px-3 py-2.5 hidden sm:table-cell sm:px-4">Contact</th>
+                <th className="px-3 py-2.5 text-right whitespace-nowrap sm:px-4">Time (HH:MM:SS)</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-zinc-800/60">
@@ -83,22 +93,33 @@ export function LiveEntriesFeed({ slot, connected = false }) {
                   key={entry._id || entry.serialNumber}
                   className="transition-colors hover:bg-zinc-900/50"
                 >
-                  <td className="px-4 py-2.5 font-mono font-semibold tabular-nums text-rose-400">
+                  <td className="px-3 py-2.5 font-mono font-semibold tabular-nums text-rose-400 sm:px-4">
                     #{entry.serialNumber}
                   </td>
-                  <td className="px-4 py-2.5 font-medium text-zinc-100">
+                  <td className="px-3 py-2.5 font-medium text-zinc-100 sm:px-4">
                     {entry.name}
                   </td>
-                  <td className="px-4 py-2.5 font-mono text-zinc-400 hidden sm:table-cell">
+                  <td className="px-3 py-2.5 font-mono text-zinc-400 hidden sm:table-cell sm:px-4">
                     {entry.maskedContact || entry.maskedEmail}
                   </td>
-                  <td className="px-4 py-2.5 text-right font-mono tabular-nums text-emerald-400">
+                  <td className="px-3 py-2.5 text-right font-mono tabular-nums whitespace-nowrap text-emerald-400 sm:px-4">
                     {formatTimestampWithSeconds(entry.registeredAt)}
                   </td>
                 </tr>
               ))}
             </tbody>
           </table>
+        </div>
+      )}
+
+      {typingLabel && (
+        <div className="flex items-center gap-2 border-t border-zinc-800/80 bg-zinc-950/60 px-4 py-2 text-xs text-emerald-400 sm:px-5">
+          <span className="inline-flex items-center gap-1">
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-bounce [animation-delay:-0.2s]" />
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-bounce [animation-delay:-0.1s]" />
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-bounce" />
+          </span>
+          <span className="font-medium">{typingLabel}</span>
         </div>
       )}
     </section>

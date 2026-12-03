@@ -24,6 +24,7 @@ export default function DropZonePage({
   const [recentSlots, setRecentSlots] = useState([]);
   const [loading, setLoading] = useState(true);
   const [selectedRecentSlot, setSelectedRecentSlot] = useState(null);
+  const [typingUsers, setTypingUsers] = useState([]);
 
   useEffect(() => {
     let mounted = true;
@@ -97,12 +98,17 @@ export default function DropZonePage({
       );
     };
 
+    const onTypingUsers = (payload) => {
+      setTypingUsers(Array.isArray(payload?.users) ? payload.users : []);
+    };
+
     socket.on('slot:created', onSlotCreated);
     socket.on('slot:updated', onSlotUpdated);
     socket.on('slot:entry', onSlotEntry);
     socket.on('slot:full', onSlotFull);
     socket.on('slot:status', onSlotStatus);
     socket.on('winners:announced', onWinnersAnnounced);
+    socket.on('typing:users', onTypingUsers);
 
     return () => {
       socket.off('slot:created', onSlotCreated);
@@ -111,6 +117,7 @@ export default function DropZonePage({
       socket.off('slot:full', onSlotFull);
       socket.off('slot:status', onSlotStatus);
       socket.off('winners:announced', onWinnersAnnounced);
+      socket.off('typing:users', onTypingUsers);
     };
   }, []);
 
@@ -148,7 +155,11 @@ export default function DropZonePage({
         </div>
 
         <div className="lg:col-span-7">
-          <LiveEntriesFeed slot={activeSlot} connected={connected} />
+          <LiveEntriesFeed
+            slot={activeSlot}
+            connected={connected}
+            typingUsers={typingUsers}
+          />
         </div>
       </div>
 

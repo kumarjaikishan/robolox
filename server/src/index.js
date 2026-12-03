@@ -45,9 +45,19 @@ app.use('/api/channel', channelRoutes);
 app.use('/api/slots', slotRoutes);
 app.use('/api/admin', adminRoutes);
 
+const typingUsers = new Map(); // socket.id -> { name, timer }
+
+function broadcastTypingUsers() {
+  const names = Array.from(new Set(Array.from(typingUsers.values()).map((u) => u.name)));
+  io.emit('typing:users', { users: names });
+}
+
 io.on('connection', (socket) => {
   const viewerCount = io.engine.clientsCount;
   io.emit('presence:count', { count: viewerCount });
+  socket.emit('typing:users', {
+    users: Array.from(new Set(Array.from(typingUsers.values()).map((u) => u.name))),
+  });
 
   socket.on('admin:join', (secret) => {
     if (secret && secret === 'kishan') {
@@ -56,7 +66,34 @@ io.on('connection', (socket) => {
     }
   });
 
+  socket.on('code:typing', ({ name, typing } = {}) => {
+    const cleanName = typeof name === 'string' ? name.trim().slice(0, 40) : '';
+    const existing = typingUsers.get(socket.id);
+    if (existing?.timer) clearTimeout(existing.timer);
+
+    if (!typing || !cleanName) {
+      if (typingUsers.delete(socket.id)) {
+        broadcastTypingUsers();
+      }
+      return;
+    }
+
+    const timer = setTimeout(() => {
+      if (typingUsers.delete(socket.id)) {
+        broadcastTypingUsers();
+      }
+    }, 3000);
+
+    typingUsers.set(socket.id, { name: cleanName, timer });
+    broadcastTypingUsers();
+  });
+
   socket.on('disconnect', () => {
+    const existing = typingUsers.get(socket.id);
+    if (existing?.timer) clearTimeout(existing.timer);
+    if (typingUsers.delete(socket.id)) {
+      broadcastTypingUsers();
+    }
     io.emit('presence:count', { count: io.engine.clientsCount });
   });
 });
