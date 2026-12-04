@@ -128,6 +128,7 @@ router.post('/slots/:id/announce', async (req, res) => {
 
     slot.winnersAnnounced = true;
     slot.announcedAt = new Date();
+    slot.status = 'closed';
     await slot.save();
 
     const publicSlot = formatPublicSlot(slot.toObject());
@@ -139,6 +140,7 @@ router.post('/slots/:id/announce', async (req, res) => {
         title: slot.title,
         reward: slot.reward,
         maxSlots: slot.maxSlots,
+        status: slot.status,
         announcedAt: slot.announcedAt,
         winners: publicSlot.entries,
       });

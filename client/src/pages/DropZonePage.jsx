@@ -90,6 +90,7 @@ export default function DropZonePage({
         prev && prev._id === payload.slotId
           ? {
               ...prev,
+              status: payload.status || 'closed',
               winnersAnnounced: true,
               announcedAt: payload.announcedAt,
               entries: payload.winners || prev.entries,
