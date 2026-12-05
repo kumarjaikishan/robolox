@@ -28,7 +28,7 @@ router.get('/slots', async (_req, res) => {
 // POST /api/admin/slots - Create a new active code slot
 router.post('/slots', async (req, res) => {
   try {
-    const { title, reward, secretCode, maxSlots } = req.body || {};
+    const { title, reward, secretCode, maxSlots, startsAt, isLocked } = req.body || {};
 
     if (!title?.trim() || !secretCode?.trim()) {
       return res.status(400).json({ error: 'Title and secret code are required.' });
@@ -39,6 +39,18 @@ router.post('/slots', async (req, res) => {
       return res.status(400).json({ error: 'Slot limit must be an integer between 1 and 500.' });
     }
 
+    let parsedStartsAt = null;
+    if (startsAt) {
+      const d = new Date(startsAt);
+      if (Number.isNaN(d.getTime())) {
+        return res.status(400).json({ error: 'Invalid schedule date/time.' });
+      }
+      parsedStartsAt = d;
+    }
+
+    const isFutureScheduled = parsedStartsAt && parsedStartsAt.getTime() > Date.now();
+    const resolvedLocked = isFutureScheduled ? true : Boolean(isLocked);
+
     // Deactivate previous active slots
     await Slot.updateMany({ isActive: true }, { $set: { isActive: false } });
 
@@ -47,6 +59,8 @@ router.post('/slots', async (req, res) => {
       reward: reward?.trim() || 'Exclusive Viewer Drop',
       secretCode: String(secretCode).trim(),
       maxSlots: parsedMax,
+      startsAt: parsedStartsAt,
+      isLocked: resolvedLocked,
       status: 'open',
       isActive: true,
       winnersAnnounced: false,
@@ -69,7 +83,7 @@ router.post('/slots', async (req, res) => {
 // PUT /api/admin/slots/:id - Edit an existing slot's title, reward, secretCode, maxSlots
 router.put('/slots/:id', async (req, res) => {
   try {
-    const { title, reward, secretCode, maxSlots } = req.body || {};
+    const { title, reward, secretCode, maxSlots, startsAt, isLocked } = req.body || {};
     const slot = await Slot.findById(req.params.id);
     if (!slot) {
       return res.status(404).json({ error: 'Slot not found' });
@@ -90,10 +104,28 @@ router.put('/slots/:id', async (req, res) => {
       });
     }
 
+    let parsedStartsAt = null;
+    if (startsAt) {
+      const d = new Date(startsAt);
+      if (Number.isNaN(d.getTime())) {
+        return res.status(400).json({ error: 'Invalid schedule date/time.' });
+      }
+      parsedStartsAt = d;
+    }
+
+    const isFutureScheduled = parsedStartsAt && parsedStartsAt.getTime() > Date.now();
+    const resolvedLocked = isFutureScheduled
+      ? true
+      : typeof isLocked === 'boolean'
+      ? isLocked
+      : slot.isLocked;
+
     slot.title = String(title).trim();
     slot.reward = reward?.trim() || 'Exclusive Viewer Drop';
     slot.secretCode = String(secretCode).trim();
     slot.maxSlots = parsedMax;
+    slot.startsAt = parsedStartsAt;
+    slot.isLocked = resolvedLocked;
 
     if (slot.status !== 'closed') {
       slot.status = slot.entries.length >= slot.maxSlots ? 'full' : 'open';
@@ -186,6 +218,36 @@ router.patch('/slots/:id/status', async (req, res) => {
   } catch (err) {
     console.error('[AdminStatus]', err);
     res.status(500).json({ error: 'Failed to update slot status' });
+  }
+});
+
+// PATCH /api/admin/slots/:id/lock - Lock or unlock entries manually
+router.patch('/slots/:id/lock', async (req, res) => {
+  try {
+    const { isLocked } = req.body || {};
+    const slot = await Slot.findById(req.params.id);
+    if (!slot) {
+      return res.status(404).json({ error: 'Slot not found' });
+    }
+
+    slot.isLocked = Boolean(isLocked);
+    if (!slot.isLocked && slot.startsAt && new Date(slot.startsAt).getTime() > Date.now()) {
+      slot.startsAt = null;
+    }
+    await slot.save();
+
+    const io = req.app.get('io');
+    if (io) {
+      if (slot.isActive) {
+        io.emit('slot:updated', formatPublicSlot(slot.toObject()));
+      }
+      io.to('admin').emit('admin:slot_update', slot.toObject());
+    }
+
+    res.json({ slot });
+  } catch (err) {
+    console.error('[AdminLock]', err);
+    res.status(500).json({ error: 'Failed to update lock status' });
   }
 });
 

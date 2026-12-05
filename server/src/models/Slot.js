@@ -85,6 +85,14 @@ const slotSchema = new mongoose.Schema(
       type: Date,
       default: null,
     },
+    startsAt: {
+      type: Date,
+      default: null,
+    },
+    isLocked: {
+      type: Boolean,
+      default: false,
+    },
     entries: {
       type: [entrySchema],
       default: [],

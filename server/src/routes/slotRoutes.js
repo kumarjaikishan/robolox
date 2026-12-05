@@ -86,6 +86,20 @@ router.post('/redeem', redeemLimiter, async (req, res) => {
         return { status: 409, body: { error: 'This slot has been closed by the channel owner.' } };
       }
 
+      if (slot.startsAt && new Date(slot.startsAt).getTime() > Date.now()) {
+        return {
+          status: 409,
+          body: { error: 'This drop has not started yet. Please wait for the countdown.' },
+        };
+      }
+
+      if (slot.isLocked) {
+        return {
+          status: 409,
+          body: { error: 'Entries are currently locked by the channel owner.' },
+        };
+      }
+
       if (slot.status === 'full' || slot.entries.length >= slot.maxSlots) {
         if (slot.status !== 'full') {
           slot.status = 'full';

@@ -1,6 +1,8 @@
 export function StatusBadge({ status, label }) {
   const variants = {
     open: 'border-emerald-500/30 bg-emerald-500/10 text-emerald-400',
+    scheduled: 'border-amber-500/30 bg-amber-500/10 text-amber-400',
+    locked: 'border-amber-500/30 bg-amber-500/10 text-amber-400',
     full: 'border-rose-500/30 bg-rose-500/10 text-rose-400',
     closed: 'border-zinc-700 bg-zinc-800/70 text-zinc-400',
     announced: 'border-amber-500/30 bg-amber-500/10 text-amber-400',

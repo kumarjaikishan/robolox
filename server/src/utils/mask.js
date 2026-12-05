@@ -36,6 +36,8 @@ export function formatPublicSlot(slot) {
     isActive: slot.isActive,
     winnersAnnounced: slot.winnersAnnounced,
     announcedAt: slot.announcedAt,
+    startsAt: slot.startsAt || null,
+    isLocked: Boolean(slot.isLocked),
     entries,
     createdAt: slot.createdAt,
   };

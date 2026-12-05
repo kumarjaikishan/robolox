@@ -135,6 +135,10 @@ export default function DropZonePage({
     return <PageSkeleton />;
   }
 
+  const showLiveEntries = Boolean(
+    activeSlot && !activeSlot.isLocked && activeSlot.status !== 'closed'
+  );
+
   return (
     <div className="space-y-4">
       <div className="animate-slide-down">
@@ -149,7 +153,11 @@ export default function DropZonePage({
       <WinnerAnnouncementBanner slot={activeSlot} />
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-        <div className="lg:col-span-5 animate-slide-left">
+        <div
+          className={`${
+            showLiveEntries ? 'lg:col-span-5' : 'lg:col-span-12'
+          } animate-slide-left`}
+        >
           <CodeRedeemCard
             slot={activeSlot}
             profile={profile}
@@ -158,13 +166,15 @@ export default function DropZonePage({
           />
         </div>
 
-        <div className="lg:col-span-7 animate-slide-right">
-          <LiveEntriesFeed
-            slot={activeSlot}
-            connected={connected}
-            typingUsers={typingUsers}
-          />
-        </div>
+        {showLiveEntries && (
+          <div className="lg:col-span-7 animate-slide-right">
+            <LiveEntriesFeed
+              slot={activeSlot}
+              connected={connected}
+              typingUsers={typingUsers}
+            />
+          </div>
+        )}
       </div>
 
       {recentSlots.length > 0 && (

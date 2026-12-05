@@ -70,6 +70,13 @@ export const api = {
       body: JSON.stringify({ status }),
     }),
 
+  updateSlotLock: (secret, slotId, isLocked) =>
+    request(`/api/admin/slots/${slotId}/lock`, {
+      method: 'PATCH',
+      headers: { 'x-admin-secret': secret },
+      body: JSON.stringify({ isLocked }),
+    }),
+
   deleteSlot: (secret, slotId) =>
     request(`/api/admin/slots/${slotId}`, {
       method: 'DELETE',

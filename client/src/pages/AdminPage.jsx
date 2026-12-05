@@ -41,6 +41,9 @@ export default function AdminPage({ channel = null }) {
     reward: '',
     secretCode: '',
     maxSlots: 5,
+    timing: 'immediate',
+    startsAt: '',
+    isLocked: false,
   });
   const [creating, setCreating] = useState(false);
   const [createModalOpen, setCreateModalOpen] = useState(false);
@@ -52,6 +55,9 @@ export default function AdminPage({ channel = null }) {
     reward: '',
     secretCode: '',
     maxSlots: 5,
+    timing: 'immediate',
+    startsAt: '',
+    isLocked: false,
   });
   const [savingEdit, setSavingEdit] = useState(false);
   const [editError, setEditError] = useState('');
@@ -90,8 +96,14 @@ export default function AdminPage({ channel = null }) {
       if (!updatedSlot) return;
       setSlots((prev) => {
         const exists = prev.some((s) => s._id === updatedSlot._id);
-        if (!exists) return [updatedSlot, ...prev];
-        return prev.map((s) => (s._id === updatedSlot._id ? updatedSlot : s));
+        const normalized = prev.map((s) =>
+          s._id === updatedSlot._id
+            ? updatedSlot
+            : updatedSlot.isActive
+            ? { ...s, isActive: false }
+            : s
+        );
+        return exists ? normalized : [updatedSlot, ...normalized];
       });
     };
 
@@ -119,14 +131,38 @@ export default function AdminPage({ channel = null }) {
     setCreateError('');
     setActionMessage(null);
     try {
+      if (form.timing === 'schedule' && !form.startsAt) {
+        setCreateError('Please select a schedule date and time.');
+        setCreating(false);
+        return;
+      }
+
       const { slot } = await api.createSlot(secret, {
         title: form.title,
         reward: form.reward,
         secretCode: form.secretCode,
         maxSlots: Number(form.maxSlots),
+        startsAt:
+          form.timing === 'schedule' && form.startsAt
+            ? new Date(form.startsAt).toISOString()
+            : null,
+        isLocked: form.timing === 'schedule' ? true : Boolean(form.isLocked),
       });
-      setSlots((prev) => [slot, ...prev.map((s) => ({ ...s, isActive: false }))]);
-      setForm({ title: '', reward: '', secretCode: '', maxSlots: 5 });
+      setSlots((prev) => {
+        const withoutDup = prev
+          .filter((s) => s._id !== slot._id)
+          .map((s) => ({ ...s, isActive: false }));
+        return [slot, ...withoutDup];
+      });
+      setForm({
+        title: '',
+        reward: '',
+        secretCode: '',
+        maxSlots: 5,
+        timing: 'immediate',
+        startsAt: '',
+        isLocked: false,
+      });
       setCreateModalOpen(false);
       setActionMessage({
         type: 'success',
@@ -193,13 +229,47 @@ export default function AdminPage({ channel = null }) {
     }
   };
 
+  const toLocalDateTimeInput = (iso) => {
+    if (!iso) return '';
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return '';
+    const pad = (n) => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(
+      d.getHours()
+    )}:${pad(d.getMinutes())}`;
+  };
+
+  const handleToggleLock = async (slot) => {
+    try {
+      const { slot: updated } = await api.updateSlotLock(
+        secret,
+        slot._id,
+        !slot.isLocked
+      );
+      setSlots((prev) => prev.map((s) => (s._id === updated._id ? updated : s)));
+      setActionMessage({
+        type: 'success',
+        text: updated.isLocked
+          ? `Locked entries for "${updated.title}".`
+          : `Unlocked entries for "${updated.title}" — viewers can now enter codes!`,
+      });
+    } catch (err) {
+      setActionMessage({ type: 'error', text: err.message });
+    }
+  };
+
   const openEditModal = (slot) => {
     setEditingSlot(slot);
+    const hasFutureSchedule =
+      slot.startsAt && new Date(slot.startsAt).getTime() > Date.now();
     setEditForm({
       title: slot.title || '',
       reward: slot.reward || '',
       secretCode: slot.secretCode || '',
       maxSlots: slot.maxSlots || 5,
+      timing: hasFutureSchedule ? 'schedule' : 'immediate',
+      startsAt: toLocalDateTimeInput(slot.startsAt),
+      isLocked: Boolean(slot.isLocked),
     });
     setEditError('');
   };
@@ -210,11 +280,22 @@ export default function AdminPage({ channel = null }) {
     setSavingEdit(true);
     setEditError('');
     try {
+      if (editForm.timing === 'schedule' && !editForm.startsAt) {
+        setEditError('Please select a schedule date and time.');
+        setSavingEdit(false);
+        return;
+      }
+
       const { slot: updated } = await api.updateSlot(secret, editingSlot._id, {
         title: editForm.title,
         reward: editForm.reward,
         secretCode: editForm.secretCode,
         maxSlots: Number(editForm.maxSlots),
+        startsAt:
+          editForm.timing === 'schedule' && editForm.startsAt
+            ? new Date(editForm.startsAt).toISOString()
+            : null,
+        isLocked: editForm.timing === 'schedule' ? true : Boolean(editForm.isLocked),
       });
       setSlots((prev) => prev.map((s) => (s._id === updated._id ? updated : s)));
       setEditingSlot(null);
@@ -448,6 +529,89 @@ export default function AdminPage({ channel = null }) {
             ))}
           </div>
 
+          {/* Timing Mode */}
+          <div>
+            <label className="mb-1.5 block text-xs font-medium text-zinc-400">
+              Drop Timing
+            </label>
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={() =>
+                  setForm((f) => ({ ...f, timing: 'immediate', startsAt: '' }))
+                }
+                className={`rounded-md border px-3 py-2 text-xs font-medium transition-colors ${
+                  form.timing === 'immediate'
+                    ? 'border-rose-500/60 bg-rose-500/10 text-rose-200'
+                    : 'border-zinc-800 bg-zinc-950 text-zinc-400 hover:bg-zinc-900'
+                }`}
+              >
+                Immediate
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  setForm((f) => ({ ...f, timing: 'schedule', isLocked: true }))
+                }
+                className={`rounded-md border px-3 py-2 text-xs font-medium transition-colors ${
+                  form.timing === 'schedule'
+                    ? 'border-amber-500/60 bg-amber-500/10 text-amber-200'
+                    : 'border-zinc-800 bg-zinc-950 text-zinc-400 hover:bg-zinc-900'
+                }`}
+              >
+                Schedule
+              </button>
+            </div>
+          </div>
+
+          {form.timing === 'schedule' ? (
+            <div className="space-y-1.5">
+              <label className="block text-xs font-medium text-zinc-400">
+                Schedule Start Date &amp; Time
+              </label>
+              <input
+                type="datetime-local"
+                required
+                value={form.startsAt}
+                onChange={(e) => setForm((f) => ({ ...f, startsAt: e.target.value }))}
+                className="w-full rounded-md border border-zinc-800 bg-zinc-950 px-3 py-2 font-mono text-sm text-zinc-100 focus:border-rose-500 focus:outline-none"
+              />
+              <p className="text-[11px] text-amber-400/90">
+                Scheduled drops are created locked with a countdown timer until you manually unlock them.
+              </p>
+            </div>
+          ) : (
+            <div>
+              <label className="mb-1.5 block text-xs font-medium text-zinc-400">
+                Entry Access
+              </label>
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => setForm((f) => ({ ...f, isLocked: false }))}
+                  className={`rounded-md border px-3 py-2 text-xs font-medium transition-colors ${
+                    !form.isLocked
+                      ? 'border-emerald-500/60 bg-emerald-500/10 text-emerald-200'
+                      : 'border-zinc-800 bg-zinc-950 text-zinc-400 hover:bg-zinc-900'
+                  }`}
+                >
+                  Open Immediately
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setForm((f) => ({ ...f, isLocked: true }))}
+                  className={`rounded-md border px-3 py-2 text-xs font-medium transition-colors ${
+                    form.isLocked
+                      ? 'border-amber-500/60 bg-amber-500/10 text-amber-200'
+                      : 'border-zinc-800 bg-zinc-950 text-zinc-400 hover:bg-zinc-900'
+                  }`}
+                >
+                  Create Locked
+                </button>
+              </div>
+            </div>
+          )}
+
           {createError && (
             <div className="flex items-center gap-2 rounded-md border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-300">
               <AlertCircle className="h-4 w-4 shrink-0" />
@@ -507,6 +671,7 @@ export default function AdminPage({ channel = null }) {
                         </span>
                       )}
                       <StatusBadge status={isFull ? 'full' : slot.status} />
+                      {slot.isLocked && <StatusBadge status="locked" label="Locked" />}
                       {slot.winnersAnnounced && (
                         <StatusBadge status="announced" label="Announced" />
                       )}
@@ -526,6 +691,28 @@ export default function AdminPage({ channel = null }) {
                   <div className="flex flex-wrap items-center gap-2">
                     <button
                       type="button"
+                      onClick={() => handleToggleLock(slot)}
+                      className={`inline-flex items-center gap-1 rounded-md border px-2.5 py-1.5 text-xs font-medium transition-colors ${
+                        slot.isLocked
+                          ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20'
+                          : 'border-amber-500/40 bg-amber-500/10 text-amber-300 hover:bg-amber-500/20'
+                      }`}
+                    >
+                      {slot.isLocked ? (
+                        <>
+                          <Unlock className="h-3.5 w-3.5" />
+                          <span>Unlock Drop</span>
+                        </>
+                      ) : (
+                        <>
+                          <Lock className="h-3.5 w-3.5" />
+                          <span>Lock Drop</span>
+                        </>
+                      )}
+                    </button>
+
+                    <button
+                      type="button"
                       onClick={() => openEditModal(slot)}
                       className="inline-flex items-center gap-1 rounded-md border border-zinc-800 bg-zinc-900 px-2.5 py-1.5 text-xs text-zinc-200 hover:bg-zinc-800"
                     >
@@ -543,24 +730,6 @@ export default function AdminPage({ channel = null }) {
                       <span>
                         {slot.winnersAnnounced ? 'Winners Announced' : 'Announce Winners'}
                       </span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => handleToggleStatus(slot)}
-                      className="inline-flex items-center gap-1 rounded-md border border-zinc-800 bg-zinc-900 px-2.5 py-1.5 text-xs text-zinc-300 hover:bg-zinc-800"
-                    >
-                      {slot.status === 'closed' ? (
-                        <>
-                          <Unlock className="h-3.5 w-3.5" />
-                          <span>Reopen</span>
-                        </>
-                      ) : (
-                        <>
-                          <Lock className="h-3.5 w-3.5" />
-                          <span>Close</span>
-                        </>
-                      )}
                     </button>
 
                     <button
@@ -701,6 +870,89 @@ export default function AdminPage({ channel = null }) {
               />
             </div>
           </div>
+
+          {/* Timing Mode */}
+          <div>
+            <label className="mb-1.5 block text-xs font-medium text-zinc-400">
+              Drop Timing
+            </label>
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={() =>
+                  setEditForm((f) => ({ ...f, timing: 'immediate', startsAt: '' }))
+                }
+                className={`rounded-md border px-3 py-2 text-xs font-medium transition-colors ${
+                  editForm.timing === 'immediate'
+                    ? 'border-rose-500/60 bg-rose-500/10 text-rose-200'
+                    : 'border-zinc-800 bg-zinc-950 text-zinc-400 hover:bg-zinc-900'
+                }`}
+              >
+                Immediate
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  setEditForm((f) => ({ ...f, timing: 'schedule', isLocked: true }))
+                }
+                className={`rounded-md border px-3 py-2 text-xs font-medium transition-colors ${
+                  editForm.timing === 'schedule'
+                    ? 'border-amber-500/60 bg-amber-500/10 text-amber-200'
+                    : 'border-zinc-800 bg-zinc-950 text-zinc-400 hover:bg-zinc-900'
+                }`}
+              >
+                Schedule
+              </button>
+            </div>
+          </div>
+
+          {editForm.timing === 'schedule' ? (
+            <div className="space-y-1.5">
+              <label className="block text-xs font-medium text-zinc-400">
+                Schedule Start Date &amp; Time
+              </label>
+              <input
+                type="datetime-local"
+                required
+                value={editForm.startsAt}
+                onChange={(e) => setEditForm((f) => ({ ...f, startsAt: e.target.value }))}
+                className="w-full rounded-md border border-zinc-800 bg-zinc-950 px-3 py-2 font-mono text-sm text-zinc-100 focus:border-rose-500 focus:outline-none"
+              />
+              <p className="text-[11px] text-amber-400/90">
+                Scheduled drops stay locked until you manually unlock them.
+              </p>
+            </div>
+          ) : (
+            <div>
+              <label className="mb-1.5 block text-xs font-medium text-zinc-400">
+                Entry Access
+              </label>
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => setEditForm((f) => ({ ...f, isLocked: false }))}
+                  className={`rounded-md border px-3 py-2 text-xs font-medium transition-colors ${
+                    !editForm.isLocked
+                      ? 'border-emerald-500/60 bg-emerald-500/10 text-emerald-200'
+                      : 'border-zinc-800 bg-zinc-950 text-zinc-400 hover:bg-zinc-900'
+                  }`}
+                >
+                  Open Immediately
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setEditForm((f) => ({ ...f, isLocked: true }))}
+                  className={`rounded-md border px-3 py-2 text-xs font-medium transition-colors ${
+                    editForm.isLocked
+                      ? 'border-amber-500/60 bg-amber-500/10 text-amber-200'
+                      : 'border-zinc-800 bg-zinc-950 text-zinc-400 hover:bg-zinc-900'
+                  }`}
+                >
+                  Locked
+                </button>
+              </div>
+            </div>
+          )}
 
           {editError && (
             <div className="flex items-center gap-2 rounded-md border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-300">
