@@ -1,13 +1,15 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { NavLink } from 'react-router-dom';
-import { Menu, Radio, ShieldCheck, User, X } from 'lucide-react';
+import { Menu, Moon, Radio, ShieldCheck, Sun, User, X } from 'lucide-react';
 
 export function Navbar({
   viewerCount = 1,
   connected = false,
   channel = null,
   profile = null,
+  theme = 'dark',
+  onToggleTheme,
   onOpenProfile,
 }) {
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -29,15 +31,15 @@ export function Navbar({
   const navLinkClass = ({ isActive }) =>
     `relative inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-xs font-medium tracking-wide transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 sm:px-3 ${
       isActive
-        ? 'border-rose-500/40 bg-rose-500/10 text-white shadow-[0_0_12px_rgba(225,29,72,0.18)]'
-        : 'border-transparent text-zinc-400 hover:border-zinc-800 hover:bg-zinc-900/80 hover:text-zinc-200'
+        ? 'border-rose-500/40 bg-rose-500/10 text-rose-700 dark:text-white shadow-[0_0_12px_rgba(225,29,72,0.18)]'
+        : 'border-transparent text-zinc-600 dark:text-zinc-400 hover:border-zinc-300 dark:hover:border-zinc-800 hover:bg-zinc-200/70 dark:hover:bg-zinc-900/80 hover:text-zinc-900 dark:hover:text-zinc-200'
     }`;
 
   const mobileNavLinkClass = ({ isActive }) =>
     `flex items-center gap-2.5 rounded-md border px-3.5 py-2.5 text-sm font-medium transition-colors ${
       isActive
-        ? 'border-rose-500/40 bg-rose-500/10 text-white'
-        : 'border-zinc-800/60 bg-zinc-950/60 text-zinc-300 hover:bg-zinc-900 hover:text-white'
+        ? 'border-rose-500/40 bg-rose-500/10 text-rose-700 dark:text-white'
+        : 'border-zinc-200 dark:border-zinc-800/60 bg-zinc-100 dark:bg-zinc-950/60 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-900 hover:text-zinc-950 dark:hover:text-white'
     }`;
 
   return (
@@ -95,8 +97,24 @@ export function Navbar({
           </NavLink>
         </nav>
 
-        {/* Right: Profile & Live Viewer Count (always visible on mobile & desktop) */}
+        {/* Right: Theme Toggle, Profile & Live Viewer Count */}
         <div className="flex items-center gap-1.5 sm:gap-2">
+          {onToggleTheme && (
+            <button
+              type="button"
+              onClick={onToggleTheme}
+              aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+              title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+              className="inline-flex items-center justify-center rounded-md border border-zinc-800 bg-zinc-900/80 p-1.5 text-zinc-300 transition-colors hover:border-rose-500/40 hover:bg-zinc-800 hover:text-white active:scale-[0.98]"
+            >
+              {theme === 'dark' ? (
+                <Sun className="h-3.5 w-3.5 text-amber-400" />
+              ) : (
+                <Moon className="h-3.5 w-3.5 text-zinc-700" />
+              )}
+            </button>
+          )}
+
           {onOpenProfile && (
             <button
               type="button"

@@ -4,6 +4,7 @@ import { socket } from '../lib/socket';
 import { StatusBadge } from './ui/StatusBadge';
 import { EmptyState } from './ui/EmptyState';
 import { StatusModal } from './ui/StatusModal';
+import { FlipCountdown } from './FlipCountdown';
 
 function getCountdownParts(targetMs, nowMs) {
   const diff = Math.max(0, targetMs - nowMs);
@@ -147,10 +148,10 @@ export function CodeRedeemCard({ slot, profile, onRedeem, onRequireProfile }) {
             isFull
               ? 'full'
               : isScheduled
-              ? 'scheduled'
-              : isLocked
-              ? 'locked'
-              : slot.status
+                ? 'scheduled'
+                : isLocked
+                  ? 'locked'
+                  : slot.status
           }
         />
       </div>
@@ -165,31 +166,28 @@ export function CodeRedeemCard({ slot, profile, onRedeem, onRequireProfile }) {
       )}
 
       {isScheduled && countdown && (
-        <div className="mt-4 rounded-md border border-amber-500/30 bg-amber-500/5 p-3.5">
-          <div className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wider text-amber-400">
-            <Clock className="h-3.5 w-3.5" />
-            <span>Drop Starts In</span>
-          </div>
-          <div className="mt-2 flex items-center gap-2 font-display text-xl font-bold tabular-nums text-zinc-100 sm:text-2xl">
-            {countdown.days > 0 && (
-              <>
-                <span className="rounded border border-zinc-800 bg-zinc-950 px-2.5 py-1 text-amber-300">
-                  {countdown.days}d
-                </span>
-                <span className="text-zinc-600">:</span>
-              </>
-            )}
-            <span className="rounded border border-zinc-800 bg-zinc-950 px-2.5 py-1">
-              {countdown.hours}h
-            </span>
-            <span className="text-zinc-600">:</span>
-            <span className="rounded border border-zinc-800 bg-zinc-950 px-2.5 py-1">
-              {countdown.minutes}m
-            </span>
-            <span className="text-zinc-600">:</span>
-            <span className="rounded border border-zinc-800 bg-zinc-950 px-2.5 py-1 text-rose-400">
-              {countdown.seconds}s
-            </span>
+        <div className="relative mt-4 overflow-hidden rounded-lg border border-zinc-800 bg-zinc-950/90 p-4 shadow-inner sm:p-5">
+          {/* Two soft ambient background glows */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-10 -left-10 h-44 w-44 rounded-full bg-sky-500/15 blur-3xl"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -right-10 -bottom-10 h-44 w-44 rounded-full bg-rose-500/15 blur-3xl"
+          />
+
+          <div className="relative z-10">
+            <div className="mb-3.5 flex items-center justify-center gap-1.5 text-[11px] font-medium uppercase tracking-wider text-rose-400">
+              <Clock className="h-3.5 w-3.5" />
+              <span>Drop Starts In</span>
+            </div>
+            <FlipCountdown
+              days={countdown.days}
+              hours={countdown.hours}
+              minutes={countdown.minutes}
+              seconds={countdown.seconds}
+            />
           </div>
         </div>
       )}
@@ -211,13 +209,12 @@ export function CodeRedeemCard({ slot, profile, onRedeem, onRequireProfile }) {
               return (
                 <div
                   key={idx}
-                  className={`h-2 rounded-xs transition-all duration-300 ${
-                    filled
-                      ? isFull
-                        ? 'bg-rose-500 shadow-[0_0_8px_rgba(244,63,94,0.45)]'
-                        : 'bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.4)]'
-                      : 'bg-zinc-900 border border-zinc-800'
-                  }`}
+                  className={`h-2 rounded-xs transition-all duration-300 ${filled
+                    ? isFull
+                      ? 'bg-rose-500 shadow-[0_0_8px_rgba(244,63,94,0.45)]'
+                      : 'bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.4)]'
+                    : 'bg-zinc-900 border border-zinc-800'
+                    }`}
                 />
               );
             })}
@@ -225,9 +222,8 @@ export function CodeRedeemCard({ slot, profile, onRedeem, onRequireProfile }) {
         ) : (
           <div className="mt-2 h-2 w-full overflow-hidden rounded-md bg-zinc-900 border border-zinc-800/80">
             <div
-              className={`h-full transition-all duration-300 ${
-                isFull ? 'bg-rose-500' : 'bg-emerald-500'
-              }`}
+              className={`h-full transition-all duration-300 ${isFull ? 'bg-rose-500' : 'bg-emerald-500'
+                }`}
               style={{ width: `${progressPct}%` }}
             />
           </div>
@@ -259,12 +255,12 @@ export function CodeRedeemCard({ slot, profile, onRedeem, onRequireProfile }) {
                 isScheduled
                   ? 'Waiting for drop to start...'
                   : isLocked
-                  ? 'Locked by channel owner...'
-                  : isFull
-                  ? 'Slot is full'
-                  : isClosed
-                  ? 'Slot is closed'
-                  : 'Paste code here (e.g. DOZ-PLAYZ-99)'
+                    ? 'Locked by channel owner...'
+                    : isFull
+                      ? 'Slot is full'
+                      : isClosed
+                        ? 'Slot is closed'
+                        : 'Paste code here (e.g. DOZ-PLAYZ-99)'
               }
               className="w-full flex-1 rounded-md border border-zinc-800 bg-zinc-950 px-3 py-2.5 font-mono text-sm text-zinc-100 placeholder:text-zinc-600 focus:border-rose-500 focus:outline-none focus:ring-1 focus:ring-rose-500 disabled:opacity-50 disabled:cursor-not-allowed sm:py-2"
             />

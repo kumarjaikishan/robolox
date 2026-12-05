@@ -1,14 +1,24 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 @layer base {
   html.dark {
     color-scheme: dark;
   }
 
+  html:not(.dark) {
+    color-scheme: light;
+  }
+
   body {
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     background-color: #09090b;
     color: #f4f4f5;
+  }
+
+  html:not(.dark) body {
+    background-color: #e4e7ec;
+    color: #18181b;
   }
 
   code, pre, .font-mono {
@@ -24,6 +34,10 @@
     scrollbar-color: #27272a #09090b;
   }
 
+  html:not(.dark) * {
+    scrollbar-color: #b8bec9 #e4e7ec;
+  }
+
   *::-webkit-scrollbar {
     width: 6px;
     height: 6px;
@@ -33,9 +47,17 @@
     background: #09090b;
   }
 
+  html:not(.dark) *::-webkit-scrollbar-track {
+    background: #e4e7ec;
+  }
+
   *::-webkit-scrollbar-thumb {
     background-color: #27272a;
     border-radius: 9999px;
+  }
+
+  html:not(.dark) *::-webkit-scrollbar-thumb {
+    background-color: #b8bec9;
   }
 
   *::-webkit-scrollbar-thumb:hover {
@@ -138,4 +160,313 @@
   .animate-slide-up {
     animation: none;
   }
+}
+
+/* =========================================================
+   3D FLIP COUNTDOWN (Adapted from flipclock + GSAP)
+   ========================================================= */
+.drop-flip-figure {
+  position: relative;
+  width: 28px;
+  height: 42px;
+  border-radius: 6px;
+  perspective: 350px;
+  -webkit-perspective: 350px;
+  box-shadow: 0 16px 32px -6px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(255, 255, 255, 0.1);
+}
+
+@media (min-width: 420px) {
+  .drop-flip-figure {
+    width: 34px;
+    height: 48px;
+    border-radius: 7px;
+  }
+}
+
+@media (min-width: 640px) {
+  .drop-flip-figure {
+    width: 48px;
+    height: 66px;
+    border-radius: 10px;
+  }
+}
+
+.drop-flip-figure .top,
+.drop-flip-figure .bottom,
+.drop-flip-figure .top-back,
+.drop-flip-figure .bottom-back {
+  position: absolute;
+  left: 0;
+  right: 0;
+  width: 100%;
+  height: 50%;
+  overflow: hidden;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 1.35rem;
+  font-weight: 800;
+  line-height: 42px;
+  text-align: center;
+  color: #ffffff;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+@media (min-width: 420px) {
+  .drop-flip-figure .top,
+  .drop-flip-figure .bottom,
+  .drop-flip-figure .top-back,
+  .drop-flip-figure .bottom-back {
+    font-size: 1.55rem;
+    line-height: 48px;
+  }
+}
+
+@media (min-width: 640px) {
+  .drop-flip-figure .top,
+  .drop-flip-figure .bottom,
+  .drop-flip-figure .top-back,
+  .drop-flip-figure .bottom-back {
+    font-size: 2.15rem;
+    line-height: 66px;
+  }
+}
+
+.drop-flip-figure .top {
+  top: 0;
+  z-index: 3;
+  background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+  border-bottom: 2px solid rgba(0, 0, 0, 0.9);
+  transform-origin: 50% 100%;
+  -webkit-transform-origin: 50% 100%;
+  border-top-left-radius: 8px;
+  border-top-right-radius: 8px;
+  transform: perspective(350px);
+}
+
+.drop-flip-figure .bottom {
+  bottom: 0;
+  z-index: 1;
+  background: linear-gradient(180deg, #0f172a 0%, #020617 100%);
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  border-bottom-left-radius: 8px;
+  border-bottom-right-radius: 8px;
+}
+
+.drop-flip-figure .bottom span {
+  position: absolute;
+  top: -100%;
+  left: 0;
+  right: 0;
+  margin: auto;
+}
+
+.drop-flip-figure .bottom-back {
+  top: 0;
+  z-index: 2;
+  background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+  border-bottom: 2px solid rgba(0, 0, 0, 0.9);
+  border-top-left-radius: 8px;
+  border-top-right-radius: 8px;
+}
+
+.drop-flip-figure .bottom-back span {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  margin: auto;
+}
+
+.drop-flip-figure .top-back {
+  bottom: 0;
+  z-index: 4;
+  background: linear-gradient(180deg, #0f172a 0%, #020617 100%);
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  transform-origin: 50% 0%;
+  -webkit-transform-origin: 50% 0%;
+  transform: perspective(350px) rotateX(180deg);
+  border-bottom-left-radius: 8px;
+  border-bottom-right-radius: 8px;
+}
+
+.drop-flip-figure .top-back span {
+  position: absolute;
+  top: -100%;
+  left: 0;
+  right: 0;
+  margin: auto;
+}
+
+.drop-flip-figure::before,
+.drop-flip-figure::after {
+  content: '';
+  position: absolute;
+  top: calc(50% - 3px);
+  width: 3px;
+  height: 6px;
+  z-index: 10;
+  border-radius: 2px;
+  background-color: #64748b;
+}
+
+.drop-flip-figure::before {
+  left: -1px;
+}
+
+.drop-flip-figure::after {
+  right: -1px;
+}
+
+/* =========================================================
+   LIGHT MODE THEME OVERRIDES (Soft Eye-Friendly Slate)
+   ========================================================= */
+html:not(.dark) .bg-\[\#09090b\],
+html:not(.dark) .bg-\[\#09090b\]\/90 {
+  background-color: rgba(235, 238, 243, 0.92);
+}
+
+html:not(.dark) .bg-\[\#111113\],
+html:not(.dark) .bg-\[\#0d0d10\],
+html:not(.dark) .bg-\[\#0d0d10\]\/90 {
+  background-color: rgba(242, 244, 247, 0.95);
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+}
+
+html:not(.dark) .bg-zinc-950,
+html:not(.dark) .bg-zinc-950\/60,
+html:not(.dark) .bg-zinc-950\/70,
+html:not(.dark) .bg-zinc-950\/80,
+html:not(.dark) .bg-zinc-950\/90,
+html:not(.dark) .bg-zinc-950\/50 {
+  background-color: #e6e9ef;
+}
+
+html:not(.dark) .bg-zinc-900,
+html:not(.dark) .bg-zinc-900\/80,
+html:not(.dark) .bg-zinc-900\/70,
+html:not(.dark) .bg-zinc-900\/60 {
+  background-color: #e6e9ef;
+}
+
+html:not(.dark) .border-zinc-800,
+html:not(.dark) .border-zinc-800\/90,
+html:not(.dark) .border-zinc-800\/80,
+html:not(.dark) .border-zinc-800\/70,
+html:not(.dark) .border-zinc-800\/60 {
+  border-color: #d1d5de;
+}
+
+html:not(.dark) .divide-zinc-800\/60 > :not(:last-child),
+html:not(.dark) .divide-zinc-800\/70 > :not(:last-child) {
+  border-color: #d1d5de;
+}
+
+html:not(.dark) .text-zinc-100,
+html:not(.dark) .text-zinc-200 {
+  color: #18181b;
+}
+
+html:not(.dark) .text-zinc-300 {
+  color: #3f3f46;
+}
+
+html:not(.dark) .text-zinc-400,
+html:not(.dark) .text-zinc-500 {
+  color: #52525b;
+}
+
+html:not(.dark) .text-emerald-400,
+html:not(.dark) .text-emerald-300 {
+  color: #047857;
+}
+
+html:not(.dark) .text-amber-400,
+html:not(.dark) .text-amber-300,
+html:not(.dark) .text-amber-200 {
+  color: #b45309;
+}
+
+html:not(.dark) .text-rose-400,
+html:not(.dark) .text-rose-300,
+html:not(.dark) .text-rose-200 {
+  color: #be123c;
+}
+
+html:not(.dark) .bg-rose-600,
+html:not(.dark) .bg-rose-600 * {
+  color: #ffffff;
+}
+
+html:not(.dark) .bg-amber-500,
+html:not(.dark) .bg-amber-500 * {
+  color: #09090b;
+}
+
+html:not(.dark) .hover\:bg-zinc-900:hover,
+html:not(.dark) .hover\:bg-zinc-800:hover,
+html:not(.dark) .hover\:bg-zinc-900\/80:hover,
+html:not(.dark) .hover\:bg-zinc-900\/50:hover,
+html:not(.dark) .hover\:bg-zinc-900\/40:hover {
+  background-color: #dadde6;
+}
+
+html:not(.dark) .hover\:text-white:hover,
+html:not(.dark) .hover\:text-zinc-100:hover,
+html:not(.dark) .hover\:text-zinc-200:hover {
+  color: #09090b;
+}
+
+html:not(.dark) nav .bg-rose-500\/10 {
+  background-color: rgba(225, 29, 72, 0.12);
+  border-color: rgba(225, 29, 72, 0.35);
+  color: #9f1239;
+}
+
+html:not(.dark) .placeholder\:text-zinc-600::placeholder,
+html:not(.dark) input::placeholder {
+  color: #52525b;
+  opacity: 1;
+}
+
+html:not(.dark) input:disabled {
+  background-color: #dde1e8;
+  color: #3f3f46;
+  opacity: 0.85;
+}
+
+/* Light Mode 3D Flip Clock (Soft Matte Slate) */
+html:not(.dark) .drop-flip-figure {
+  box-shadow: 0 8px 18px -4px rgba(15, 23, 42, 0.14), 0 0 0 1px rgba(15, 23, 42, 0.12);
+}
+
+html:not(.dark) .drop-flip-figure .top,
+html:not(.dark) .drop-flip-figure .bottom,
+html:not(.dark) .drop-flip-figure .top-back,
+html:not(.dark) .drop-flip-figure .bottom-back {
+  color: #18181b;
+}
+
+html:not(.dark) .drop-flip-figure.is-seconds .top,
+html:not(.dark) .drop-flip-figure.is-seconds .bottom,
+html:not(.dark) .drop-flip-figure.is-seconds .top-back,
+html:not(.dark) .drop-flip-figure.is-seconds .bottom-back {
+  color: #be123c;
+  text-shadow: none;
+}
+
+html:not(.dark) .drop-flip-figure .top,
+html:not(.dark) .drop-flip-figure .bottom-back {
+  background: linear-gradient(180deg, #f1f3f6 0%, #e5e8ee 100%);
+  border-bottom: 1px solid rgba(15, 23, 42, 0.14);
+}
+
+html:not(.dark) .drop-flip-figure .bottom,
+html:not(.dark) .drop-flip-figure .top-back {
+  background: linear-gradient(180deg, #dadde5 0%, #cdd2dc 100%);
+  border-top: 1px solid rgba(255, 255, 255, 0.55);
+}
+
+html:not(.dark) .drop-flip-figure::before,
+html:not(.dark) .drop-flip-figure::after {
+  background-color: #94a3b8;
 }

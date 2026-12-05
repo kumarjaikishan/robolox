@@ -9,6 +9,16 @@ import { GamingCursor } from './components/ui/GamingCursor';
 import { ViewerProfileModal } from './components/ViewerProfileModal';
 
 const PROFILE_STORAGE_KEY = 'dozplayz_viewer_profile_v1';
+const THEME_STORAGE_KEY = 'dozplayz_theme_v1';
+
+function loadStoredTheme() {
+  try {
+    const saved = localStorage.getItem(THEME_STORAGE_KEY);
+    return saved === 'light' ? 'light' : 'dark';
+  } catch {
+    return 'dark';
+  }
+}
 
 function loadStoredProfile() {
   try {
@@ -39,6 +49,21 @@ export default function App() {
   const [profile, setProfile] = useState(loadStoredProfile);
   const [profileModalOpen, setProfileModalOpen] = useState(false);
   const [profilePrompt, setProfilePrompt] = useState('');
+  const [theme, setTheme] = useState(loadStoredTheme);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    if (theme === 'dark') {
+      root.classList.add('dark');
+    } else {
+      root.classList.remove('dark');
+    }
+    localStorage.setItem(THEME_STORAGE_KEY, theme);
+  }, [theme]);
+
+  const toggleTheme = () => {
+    setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
+  };
 
   const handleSaveProfile = (nextProfile) => {
     setProfile(nextProfile);
@@ -93,7 +118,7 @@ export default function App() {
       <div className="relative min-h-screen bg-[#09090b] text-zinc-100 flex flex-col overflow-x-hidden">
         <GamingCursor />
 
-        {/* Gaming Arena Background (100vh object-fit) + Dark Charcoal Overlay */}
+        {/* Gaming Arena Background (100vh object-fit) + Theme-Aware Overlay */}
         <div
           aria-hidden="true"
           className="pointer-events-none fixed inset-x-0 top-0 z-0 h-screen overflow-hidden"
@@ -101,13 +126,17 @@ export default function App() {
           <img
             src="/bg.webp"
             alt=""
-            className="h-screen w-full object-cover object-center opacity-75"
+            className={`h-screen w-full object-cover object-center ${
+              theme === 'dark' ? 'opacity-75' : 'opacity-20'
+            }`}
           />
           <div
             className="absolute inset-0"
             style={{
               background:
-                'radial-gradient(ellipse 85% 50% at 50% 0%, rgba(225, 29, 72, 0.14), transparent 70%), linear-gradient(180deg, rgba(9, 9, 11, 0.45) 0%, rgba(9, 9, 11, 0.78) 55%, #09090b 100%)',
+                theme === 'dark'
+                  ? 'radial-gradient(ellipse 85% 50% at 50% 0%, rgba(225, 29, 72, 0.14), transparent 70%), linear-gradient(180deg, rgba(9, 9, 11, 0.45) 0%, rgba(9, 9, 11, 0.78) 55%, #09090b 100%)'
+                  : 'radial-gradient(ellipse 85% 50% at 50% 0%, rgba(225, 29, 72, 0.08), transparent 70%), linear-gradient(180deg, rgba(228, 231, 236, 0.65) 0%, rgba(228, 231, 236, 0.88) 55%, #e4e7ec 100%)',
             }}
           />
         </div>
@@ -118,6 +147,8 @@ export default function App() {
             connected={connected}
             channel={channel}
             profile={profile}
+            theme={theme}
+            onToggleTheme={toggleTheme}
             onOpenProfile={() => {
               setProfilePrompt('');
               setProfileModalOpen(true);
