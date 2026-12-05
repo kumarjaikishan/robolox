@@ -376,20 +376,21 @@ html:not(.dark) .text-zinc-500 {
 }
 
 html:not(.dark) .text-emerald-400,
-html:not(.dark) .text-emerald-300 {
-  color: #047857;
+html:not(.dark) .text-emerald-300,
+html:not(.dark) .text-emerald-200 {
+  color: #065f46;
 }
 
 html:not(.dark) .text-amber-400,
 html:not(.dark) .text-amber-300,
 html:not(.dark) .text-amber-200 {
-  color: #b45309;
+  color: #92400e;
 }
 
 html:not(.dark) .text-rose-400,
 html:not(.dark) .text-rose-300,
 html:not(.dark) .text-rose-200 {
-  color: #be123c;
+  color: #9f1239;
 }
 
 html:not(.dark) .bg-rose-600,
@@ -469,4 +470,90 @@ html:not(.dark) .drop-flip-figure .top-back {
 html:not(.dark) .drop-flip-figure::before,
 html:not(.dark) .drop-flip-figure::after {
   background-color: #94a3b8;
+}
+
+/* =========================================================
+   NEUMORPHIC DESIGN SYSTEM (Dark & Light Mode)
+   ========================================================= */
+
+/* Raised Neumorphic Cards & Modals */
+html.dark main section,
+html.dark [role="dialog"] > div.relative {
+  background: linear-gradient(145deg, #15161b, #0e0f13);
+  border-color: rgba(255, 255, 255, 0.06);
+  box-shadow:
+    -4px -4px 12px rgba(255, 255, 255, 0.03),
+    8px 8px 18px rgba(0, 0, 0, 0.78);
+}
+
+html:not(.dark) main section {
+  background: linear-gradient(145deg, #edf0f5, #e2e6ed);
+  border-color: rgba(255, 255, 255, 0.65);
+  box-shadow:
+    -6px -6px 14px rgba(255, 255, 255, 0.85),
+    6px 6px 14px rgba(163, 174, 191, 0.45);
+}
+
+html:not(.dark) [role="dialog"] > div.relative {
+  background: linear-gradient(145deg, #f3f5f8, #e6e9ef);
+  border-color: rgba(15, 23, 42, 0.1);
+  box-shadow:
+    0 24px 48px -12px rgba(15, 23, 42, 0.25),
+    0 0 0 1px rgba(15, 23, 42, 0.06);
+}
+
+/* Inset Neumorphic Inputs */
+html.dark input:not([type="checkbox"]):not([type="radio"]) {
+  background-color: #0b0c10;
+  border-color: rgba(255, 255, 255, 0.06);
+  box-shadow:
+    inset 3px 3px 7px rgba(0, 0, 0, 0.8),
+    inset -2px -2px 6px rgba(255, 255, 255, 0.03);
+}
+
+html:not(.dark) input:not([type="checkbox"]):not([type="radio"]) {
+  background-color: #e4e8ef;
+  border-color: rgba(255, 255, 255, 0.55);
+  box-shadow:
+    inset 3px 3px 6px rgba(163, 174, 191, 0.45),
+    inset -3px -3px 6px rgba(255, 255, 255, 0.85);
+}
+
+/* Tactile Neumorphic Secondary Buttons */
+html.dark button:not(.bg-rose-600):not(.bg-amber-500):not([aria-label="Close modal"]),
+html.dark header nav {
+  box-shadow:
+    -2px -2px 6px rgba(255, 255, 255, 0.03),
+    4px 4px 10px rgba(0, 0, 0, 0.65);
+}
+
+html:not(.dark) button:not(.bg-rose-600):not(.bg-amber-500):not([aria-label="Close modal"]),
+html:not(.dark) header nav {
+  box-shadow:
+    -3px -3px 7px rgba(255, 255, 255, 0.85),
+    3px 3px 7px rgba(163, 174, 191, 0.42);
+}
+
+html.dark button:active:not(:disabled) {
+  box-shadow:
+    inset 2px 2px 5px rgba(0, 0, 0, 0.8),
+    inset -2px -2px 4px rgba(255, 255, 255, 0.03);
+}
+
+html:not(.dark) button:active:not(:disabled) {
+  box-shadow:
+    inset 2px 2px 5px rgba(163, 174, 191, 0.5),
+    inset -2px -2px 5px rgba(255, 255, 255, 0.85);
+}
+
+/* Primary Crimson Neumorphic CTA */
+.bg-rose-600 {
+  background: linear-gradient(145deg, #f43f5e, #be123c);
+  box-shadow:
+    -2px -2px 6px rgba(255, 255, 255, 0.08),
+    4px 4px 12px rgba(190, 18, 60, 0.4);
+}
+
+.bg-rose-600:hover:not(:disabled) {
+  background: linear-gradient(145deg, #fb7185, #e11d48);
 }

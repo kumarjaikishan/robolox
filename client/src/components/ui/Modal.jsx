@@ -29,7 +29,7 @@ export function Modal({ open, onClose, title, subtitle, maxWidth = 'max-w-3xl', 
       aria-modal="true"
     >
       <div
-        className="fixed inset-0 bg-black/80 backdrop-blur-xs transition-opacity"
+        className="fixed inset-0 bg-slate-900/35 dark:bg-black/80 backdrop-blur-sm transition-opacity"
         onClick={onClose}
       />
 
