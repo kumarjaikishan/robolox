@@ -1,12 +1,12 @@
 import { Router } from 'express';
 import { Slot } from '../models/Slot.js';
 import { formatPublicEntry, formatPublicSlot } from '../utils/mask.js';
+import { redeemLimiter } from '../middleware/rateLimiter.js';
 
 const router = Router();
 
 // Per-slot mutex queue to guarantee strict first-N ordering under concurrent bursts
 const slotLocks = new Map();
-const redeemAttempts = new Map();
 
 function withSlotLock(slotId, fn) {
   const key = String(slotId);
@@ -14,20 +14,6 @@ function withSlotLock(slotId, fn) {
   const next = prev.then(fn, fn);
   slotLocks.set(key, next.catch(() => {}));
   return next;
-}
-
-function isRateLimited(ip) {
-  const now = Date.now();
-  const windowMs = 30_000;
-  const maxAttempts = 15;
-  const timestamps = (redeemAttempts.get(ip) || []).filter((t) => now - t < windowMs);
-  if (timestamps.length >= maxAttempts) {
-    redeemAttempts.set(ip, timestamps);
-    return true;
-  }
-  timestamps.push(now);
-  redeemAttempts.set(ip, timestamps);
-  return false;
 }
 
 // GET /api/slots/active - Public active slot + recent completed drops
@@ -50,15 +36,8 @@ router.get('/active', async (_req, res) => {
 });
 
 // POST /api/slots/redeem - Viewer submits code + pre-filled profile
-router.post('/redeem', async (req, res) => {
+router.post('/redeem', redeemLimiter, async (req, res) => {
   try {
-    const clientIp = req.ip || req.socket?.remoteAddress || 'unknown';
-    if (isRateLimited(clientIp)) {
-      return res.status(429).json({
-        error: 'Too many attempts. Please wait a few seconds before trying again.',
-      });
-    }
-
     const { slotId, name, email, contact, discordId, code } = req.body || {};
 
     if (!name?.trim() || !email?.trim() || !contact?.trim() || !code?.trim()) {

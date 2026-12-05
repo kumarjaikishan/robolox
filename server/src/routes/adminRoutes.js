@@ -1,9 +1,11 @@
 import { Router } from 'express';
 import { Slot } from '../models/Slot.js';
 import { requireAdmin } from '../middleware/adminAuth.js';
+import { adminLimiter } from '../middleware/rateLimiter.js';
 import { formatPublicSlot } from '../utils/mask.js';
 
 const router = Router();
+router.use(adminLimiter);
 
 // POST /api/admin/verify - Verify admin secret before entering admin dashboard
 router.post('/verify', requireAdmin, (_req, res) => {

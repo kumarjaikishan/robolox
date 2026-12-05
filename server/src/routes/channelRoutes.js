@@ -1,9 +1,10 @@
 import { Router } from 'express';
 import { getChannelInfo } from '../services/youtubeService.js';
+import { channelLimiter } from '../middleware/rateLimiter.js';
 
 const router = Router();
 
-router.get('/', async (req, res) => {
+router.get('/', channelLimiter, async (req, res) => {
   try {
     const forceRefresh = req.query.refresh === 'true';
     const info = await getChannelInfo({ forceRefresh });

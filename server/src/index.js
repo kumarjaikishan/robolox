@@ -8,6 +8,7 @@ import { connectDatabase } from './config/db.js';
 import channelRoutes from './routes/channelRoutes.js';
 import slotRoutes from './routes/slotRoutes.js';
 import adminRoutes from './routes/adminRoutes.js';
+import { apiGeneralLimiter } from './middleware/rateLimiter.js';
 
 const PORT = Number(process.env.PORT) || 5009;
 const ALLOWED_ORIGINS = [
@@ -18,6 +19,7 @@ const ALLOWED_ORIGINS = [
 ];
 
 const app = express();
+app.set('trust proxy', 1); // Respect X-Forwarded-For behind Nginx reverse proxy
 const server = http.createServer(app);
 
 const io = new SocketIOServer(server, {
@@ -43,6 +45,7 @@ app.get('/api/health', (_req, res) => {
   res.json({ status: 'ok', timestamp: new Date().toISOString() });
 });
 
+app.use('/api', apiGeneralLimiter);
 app.use('/api/channel', channelRoutes);
 app.use('/api/slots', slotRoutes);
 app.use('/api/admin', adminRoutes);
