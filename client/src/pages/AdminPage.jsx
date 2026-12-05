@@ -21,6 +21,7 @@ import { formatTimestampWithSeconds } from '../lib/formatters';
 import { StatusBadge } from '../components/ui/StatusBadge';
 import { EmptyState } from '../components/ui/EmptyState';
 import { Modal } from '../components/ui/Modal';
+import { ConfirmModal } from '../components/ui/ConfirmModal';
 
 const ADMIN_KEY_STORAGE = 'dozplayz_admin_secret';
 const PRESET_SLOTS = [5, 10, 15, 25];
@@ -54,6 +55,8 @@ export default function AdminPage({ channel = null }) {
   });
   const [savingEdit, setSavingEdit] = useState(false);
   const [editError, setEditError] = useState('');
+  const [deletingSlot, setDeletingSlot] = useState(null);
+  const [deleting, setDeleting] = useState(false);
 
   const loadSlots = async (key) => {
     setLoading(true);
@@ -159,12 +162,21 @@ export default function AdminPage({ channel = null }) {
     }
   };
 
-  const handleDelete = async (slotId) => {
+  const handleConfirmDelete = async () => {
+    if (!deletingSlot) return;
+    setDeleting(true);
     try {
-      await api.deleteSlot(secret, slotId);
-      setSlots((prev) => prev.filter((s) => s._id !== slotId));
+      await api.deleteSlot(secret, deletingSlot._id);
+      setSlots((prev) => prev.filter((s) => s._id !== deletingSlot._id));
+      setActionMessage({
+        type: 'success',
+        text: `Deleted drop "${deletingSlot.title}".`,
+      });
+      setDeletingSlot(null);
     } catch (err) {
       setActionMessage({ type: 'error', text: err.message });
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -553,7 +565,7 @@ export default function AdminPage({ channel = null }) {
 
                     <button
                       type="button"
-                      onClick={() => handleDelete(slot._id)}
+                      onClick={() => setDeletingSlot(slot)}
                       className="inline-flex items-center gap-1 rounded-md border border-zinc-800 bg-zinc-900 px-2.5 py-1.5 text-xs text-rose-400 hover:bg-rose-500/10"
                       title="Delete slot"
                     >
@@ -716,6 +728,22 @@ export default function AdminPage({ channel = null }) {
           </div>
         </form>
       </Modal>
+
+      <ConfirmModal
+        open={Boolean(deletingSlot)}
+        onClose={() => !deleting && setDeletingSlot(null)}
+        onConfirm={handleConfirmDelete}
+        title="Delete Drop"
+        message={
+          deletingSlot
+            ? `Are you sure you want to delete "${deletingSlot.title}"? All ${
+                deletingSlot.entries?.length || 0
+              } registered entries for this drop will be permanently removed.`
+            : ''
+        }
+        confirmText="Delete Drop"
+        loading={deleting}
+      />
     </div>
   );
 }
