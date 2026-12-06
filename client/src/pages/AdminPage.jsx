@@ -3,12 +3,15 @@ import {
   AlertCircle,
   Check,
   CheckCircle2,
+  Copy,
+  Download,
   Eye,
   EyeOff,
   Lock,
   LogOut,
   Pencil,
   Plus,
+  RotateCcw,
   ShieldCheck,
   Trash2,
   Trophy,
@@ -63,6 +66,7 @@ export default function AdminPage({ channel = null }) {
   const [editError, setEditError] = useState('');
   const [deletingSlot, setDeletingSlot] = useState(null);
   const [deleting, setDeleting] = useState(false);
+  const [copiedKey, setCopiedKey] = useState('');
 
   const loadSlots = async (key) => {
     setLoading(true);
@@ -192,7 +196,22 @@ export default function AdminPage({ channel = null }) {
     const nextStatus = slot.status === 'closed' ? 'open' : 'closed';
     try {
       const { slot: updated } = await api.updateSlotStatus(secret, slot._id, nextStatus);
-      setSlots((prev) => prev.map((s) => (s._id === updated._id ? updated : s)));
+      setSlots((prev) =>
+        prev.map((s) =>
+          s._id === updated._id
+            ? updated
+            : updated.isActive
+            ? { ...s, isActive: false }
+            : s
+        )
+      );
+      setActionMessage({
+        type: 'success',
+        text:
+          nextStatus === 'open'
+            ? `Reopened "${updated.title}" — now accepting entries!`
+            : `Closed "${updated.title}".`,
+      });
     } catch (err) {
       setActionMessage({ type: 'error', text: err.message });
     }
@@ -256,6 +275,60 @@ export default function AdminPage({ channel = null }) {
     } catch (err) {
       setActionMessage({ type: 'error', text: err.message });
     }
+  };
+
+  const handleCopyText = async (key, value) => {
+    if (!value) return;
+    try {
+      await navigator.clipboard.writeText(value);
+      setCopiedKey(key);
+      setTimeout(() => setCopiedKey((prev) => (prev === key ? '' : prev)), 1500);
+    } catch {
+      // ignore clipboard errors
+    }
+  };
+
+  const handleCloneSlot = (slot) => {
+    setForm({
+      title: slot.title || '',
+      reward: slot.reward || '',
+      secretCode: '',
+      maxSlots: slot.maxSlots || 1,
+      timing: 'immediate',
+      startsAt: '',
+      isLocked: false,
+    });
+    setCreateError('');
+    setCreateModalOpen(true);
+  };
+
+  const handleExportCsv = (slot) => {
+    const entries = slot.entries || [];
+    if (entries.length === 0) return;
+
+    const escapeCsv = (val) => `"${String(val ?? '').replace(/"/g, '""')}"`;
+    const headers = ['Serial', 'Name', 'Email', 'Contact', 'Discord ID', 'Timestamp'];
+    const rows = entries.map((e) => [
+      `#${e.serialNumber}`,
+      e.name,
+      e.email || '',
+      e.contact || '',
+      e.discordId || '',
+      formatTimestampWithSeconds(e.registeredAt),
+    ]);
+
+    const csv = [headers, ...rows].map((r) => r.map(escapeCsv).join(',')).join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    const slug = (slot.title || 'drop')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, '');
+    link.href = url;
+    link.download = `${slug || 'drop'}-winners.csv`;
+    link.click();
+    URL.revokeObjectURL(url);
   };
 
   const openEditModal = (slot) => {
@@ -689,27 +762,38 @@ export default function AdminPage({ channel = null }) {
                   </div>
 
                   <div className="flex flex-wrap items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => handleToggleLock(slot)}
-                      className={`inline-flex items-center gap-1 rounded-md border px-2.5 py-1.5 text-xs font-medium transition-colors ${
-                        slot.isLocked
-                          ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20'
-                          : 'border-amber-500/40 bg-amber-500/10 text-amber-300 hover:bg-amber-500/20'
-                      }`}
-                    >
-                      {slot.isLocked ? (
-                        <>
-                          <Unlock className="h-3.5 w-3.5" />
-                          <span>Unlock Drop</span>
-                        </>
-                      ) : (
-                        <>
-                          <Lock className="h-3.5 w-3.5" />
-                          <span>Lock Drop</span>
-                        </>
-                      )}
-                    </button>
+                    {slot.status === 'closed' ? (
+                      <button
+                        type="button"
+                        onClick={() => handleToggleStatus(slot)}
+                        className="inline-flex items-center gap-1 rounded-md border border-emerald-500/40 bg-emerald-500/10 px-2.5 py-1.5 text-xs font-medium text-emerald-300 transition-colors hover:bg-emerald-500/20"
+                      >
+                        <RotateCcw className="h-3.5 w-3.5" />
+                        <span>Reopen Drop</span>
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => handleToggleLock(slot)}
+                        className={`inline-flex items-center gap-1 rounded-md border px-2.5 py-1.5 text-xs font-medium transition-colors ${
+                          slot.isLocked
+                            ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20'
+                            : 'border-amber-500/40 bg-amber-500/10 text-amber-300 hover:bg-amber-500/20'
+                        }`}
+                      >
+                        {slot.isLocked ? (
+                          <>
+                            <Unlock className="h-3.5 w-3.5" />
+                            <span>Unlock Drop</span>
+                          </>
+                        ) : (
+                          <>
+                            <Lock className="h-3.5 w-3.5" />
+                            <span>Lock Drop</span>
+                          </>
+                        )}
+                      </button>
+                    )}
 
                     <button
                       type="button"
@@ -718,6 +802,27 @@ export default function AdminPage({ channel = null }) {
                     >
                       <Pencil className="h-3.5 w-3.5" />
                       <span>Edit</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => handleCloneSlot(slot)}
+                      className="inline-flex items-center gap-1 rounded-md border border-zinc-800 bg-zinc-900 px-2.5 py-1.5 text-xs text-zinc-200 hover:bg-zinc-800"
+                      title="Clone this drop's title, reward, and slot limit"
+                    >
+                      <Copy className="h-3.5 w-3.5" />
+                      <span>Clone</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => handleExportCsv(slot)}
+                      disabled={entries.length === 0}
+                      className="inline-flex items-center gap-1 rounded-md border border-zinc-800 bg-zinc-900 px-2.5 py-1.5 text-xs text-zinc-200 hover:bg-zinc-800 disabled:opacity-40 disabled:pointer-events-none"
+                      title="Export winners to CSV"
+                    >
+                      <Download className="h-3.5 w-3.5" />
+                      <span>CSV</span>
                     </button>
 
                     <button
@@ -767,13 +872,67 @@ export default function AdminPage({ channel = null }) {
                               {entry.name}
                             </td>
                             <td className="px-3 py-2 font-mono whitespace-nowrap text-zinc-300 sm:px-4">
-                              {entry.email || '—'}
+                              {entry.email ? (
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    handleCopyText(`${entry._id}-email`, entry.email)
+                                  }
+                                  className="inline-flex items-center gap-1.5 hover:text-rose-400"
+                                  title="Click to copy email"
+                                >
+                                  <span>{entry.email}</span>
+                                  {copiedKey === `${entry._id}-email` ? (
+                                    <Check className="h-3 w-3 text-emerald-400" />
+                                  ) : (
+                                    <Copy className="h-3 w-3 opacity-50" />
+                                  )}
+                                </button>
+                              ) : (
+                                '—'
+                              )}
                             </td>
                             <td className="px-3 py-2 font-mono whitespace-nowrap text-zinc-300 sm:px-4">
-                              {entry.contact || '—'}
+                              {entry.contact ? (
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    handleCopyText(`${entry._id}-contact`, entry.contact)
+                                  }
+                                  className="inline-flex items-center gap-1.5 hover:text-rose-400"
+                                  title="Click to copy contact"
+                                >
+                                  <span>{entry.contact}</span>
+                                  {copiedKey === `${entry._id}-contact` ? (
+                                    <Check className="h-3 w-3 text-emerald-400" />
+                                  ) : (
+                                    <Copy className="h-3 w-3 opacity-50" />
+                                  )}
+                                </button>
+                              ) : (
+                                '—'
+                              )}
                             </td>
                             <td className="px-3 py-2 font-mono whitespace-nowrap text-zinc-400 sm:px-4">
-                              {entry.discordId || '—'}
+                              {entry.discordId ? (
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    handleCopyText(`${entry._id}-discord`, entry.discordId)
+                                  }
+                                  className="inline-flex items-center gap-1.5 hover:text-rose-400"
+                                  title="Click to copy Discord ID"
+                                >
+                                  <span>{entry.discordId}</span>
+                                  {copiedKey === `${entry._id}-discord` ? (
+                                    <Check className="h-3 w-3 text-emerald-400" />
+                                  ) : (
+                                    <Copy className="h-3 w-3 opacity-50" />
+                                  )}
+                                </button>
+                              ) : (
+                                '—'
+                              )}
                             </td>
                             <td className="px-3 py-2 text-right font-mono tabular-nums whitespace-nowrap text-emerald-400 sm:px-4">
                               {formatTimestampWithSeconds(entry.registeredAt)}

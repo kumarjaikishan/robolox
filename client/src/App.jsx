@@ -87,9 +87,25 @@ export default function App() {
 
   const handleSaveProfile = (nextProfile) => {
     setProfile(nextProfile);
-    localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(nextProfile));
+    try {
+      localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(nextProfile));
+    } catch {
+      // ignore storage errors
+    }
     setProfilePrompt('');
   };
+
+  useEffect(() => {
+    const onStorage = (e) => {
+      if (e.key === PROFILE_STORAGE_KEY) {
+        setProfile(loadStoredProfile());
+      } else if (e.key === THEME_STORAGE_KEY) {
+        setTheme(loadStoredTheme());
+      }
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, []);
 
   const handleRequireProfile = () => {
     setProfilePrompt('Please fill your Name, Email, and Contact first to claim a slot.');

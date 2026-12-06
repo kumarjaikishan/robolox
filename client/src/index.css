@@ -383,8 +383,13 @@ html:not(.dark) .text-emerald-200 {
 
 html:not(.dark) .text-amber-400,
 html:not(.dark) .text-amber-300,
+html:not(.dark) .text-amber-300\/80,
 html:not(.dark) .text-amber-200 {
   color: #92400e;
+}
+
+html:not(.dark) .bg-amber-500\/5 {
+  background-color: rgba(217, 119, 6, 0.08);
 }
 
 html:not(.dark) .text-rose-400,

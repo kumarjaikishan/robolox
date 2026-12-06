@@ -194,7 +194,7 @@ router.post('/slots/:id/announce', async (req, res) => {
   }
 });
 
-// PATCH /api/admin/slots/:id/status - Toggle closed/open or active state
+// PATCH /api/admin/slots/:id/status - Close or reopen a slot (even after winners announced)
 router.patch('/slots/:id/status', async (req, res) => {
   try {
     const { status } = req.body || {};
@@ -207,16 +207,25 @@ router.patch('/slots/:id/status', async (req, res) => {
       slot.status = 'closed';
     } else if (status === 'open') {
       slot.status = slot.entries.length >= slot.maxSlots ? 'full' : 'open';
+      slot.winnersAnnounced = false;
+      slot.announcedAt = null;
+      slot.isLocked = false;
+      if (slot.startsAt && new Date(slot.startsAt).getTime() > Date.now()) {
+        slot.startsAt = null;
+      }
+      if (!slot.isActive) {
+        await Slot.updateMany({ _id: { $ne: slot._id }, isActive: true }, { $set: { isActive: false } });
+        slot.isActive = true;
+      }
     }
 
     await slot.save();
 
     const io = req.app.get('io');
     if (io) {
-      io.emit('slot:status', {
-        slotId: String(slot._id),
-        status: slot.status,
-      });
+      if (slot.isActive) {
+        io.emit('slot:created', formatPublicSlot(slot.toObject()));
+      }
       io.to('admin').emit('admin:slot_update', slot.toObject());
     }
 
