@@ -767,10 +767,10 @@ export default function AdminPage({ channel = null }) {
                               {entry.name}
                             </td>
                             <td className="px-3 py-2 font-mono whitespace-nowrap text-zinc-300 sm:px-4">
-                              {entry.email}
+                              {entry.email || '—'}
                             </td>
                             <td className="px-3 py-2 font-mono whitespace-nowrap text-zinc-300 sm:px-4">
-                              {entry.contact}
+                              {entry.contact || '—'}
                             </td>
                             <td className="px-3 py-2 font-mono whitespace-nowrap text-zinc-400 sm:px-4">
                               {entry.discordId || '—'}

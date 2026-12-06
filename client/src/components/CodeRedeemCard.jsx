@@ -88,7 +88,9 @@ export function CodeRedeemCard({ slot, profile, onRedeem, onRequireProfile }) {
   const isLocked = Boolean(slot.isLocked);
   const isEntryLocked = isScheduled || isLocked;
   const countdown = isScheduled ? getCountdownParts(startsAtMs, nowMs) : null;
-  const profileReady = Boolean(profile.name && profile.email && profile.contact);
+  const profileReady = Boolean(
+    profile.name && (profile.email || profile.contact || profile.discordId)
+  );
   const progressPct = Math.min(
     100,
     Math.round((slot.filledCount / Math.max(1, slot.maxSlots)) * 100)

@@ -41,6 +41,8 @@ function loadStoredProfile() {
 // Code-split routes using React.lazy
 const DropZonePage = lazy(() => import('./pages/DropZonePage'));
 const AdminPage = lazy(() => import('./pages/AdminPage'));
+const TermsPage = lazy(() => import('./pages/TermsPage'));
+const PrivacyPage = lazy(() => import('./pages/PrivacyPage'));
 
 export default function App() {
   const [channel, setChannel] = useState(null);
@@ -192,6 +194,8 @@ export default function App() {
                   }
                 />
                 <Route path="/admin" element={<AdminPage channel={channel} />} />
+                <Route path="/terms" element={<TermsPage />} />
+                <Route path="/privacy" element={<PrivacyPage />} />
               </Routes>
             </Suspense>
           </main>

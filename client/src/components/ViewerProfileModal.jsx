@@ -27,13 +27,23 @@ export function ViewerProfileModal({ open, onClose, profile, onSave, promptMessa
     const contact = form.contact.replace(/\D/g, '');
     const discordId = form.discordId.replace(/[^a-zA-Z0-9]/g, '');
 
-    if (!name || !email) {
-      setError('Name and email are required.');
+    if (!name) {
+      setError('Name / Gamer Tag is required.');
       return;
     }
 
-    if (!/^\d{10}$/.test(contact)) {
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      setError('Please enter a valid email address.');
+      return;
+    }
+
+    if (contact && !/^\d{10}$/.test(contact)) {
       setError('Contact number must be exactly 10 digits.');
+      return;
+    }
+
+    if (!email && !contact && !discordId) {
+      setError('Please provide at least one contact method (Email, Contact Number, or Discord ID).');
       return;
     }
 
@@ -51,7 +61,7 @@ export function ViewerProfileModal({ open, onClose, profile, onSave, promptMessa
       open={open}
       onClose={onClose}
       title="Your Contact Profile"
-      subtitle="Saved locally so your details attach automatically when you claim a code"
+      subtitle="Provide your name and at least one way to reach you if you win"
       maxWidth="max-w-md"
     >
       <form onSubmit={handleSubmit} className="space-y-3.5">
@@ -78,11 +88,10 @@ export function ViewerProfileModal({ open, onClose, profile, onSave, promptMessa
 
         <div>
           <label className="mb-1 block text-xs font-medium text-zinc-400">
-            Email Address
+            Email Address <span className="text-zinc-500">(Optional)</span>
           </label>
           <input
             type="email"
-            required
             value={form.email}
             onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))}
             placeholder="you@example.com"
@@ -93,19 +102,18 @@ export function ViewerProfileModal({ open, onClose, profile, onSave, promptMessa
         <div>
           <div className="mb-1 flex items-center justify-between">
             <label className="block text-xs font-medium text-zinc-400">
-              Contact Number
+              Contact Number <span className="text-zinc-500">(Optional)</span>
             </label>
-            <span className="font-mono text-[11px] tabular-nums text-zinc-500">
-              {form.contact.length}/10
-            </span>
+            {form.contact.length > 0 && (
+              <span className="font-mono text-[11px] tabular-nums text-zinc-500">
+                {form.contact.length}/10
+              </span>
+            )}
           </div>
           <input
             type="tel"
             inputMode="numeric"
-            required
-            minLength={10}
             maxLength={10}
-            pattern="\d{10}"
             value={form.contact}
             onChange={(e) => {
               const digitsOnly = e.target.value.replace(/\D/g, '').slice(0, 10);

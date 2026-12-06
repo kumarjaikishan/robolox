@@ -92,7 +92,7 @@ export function LiveEntriesFeed({ slot, connected = false, typingUsers = [] }) {
                     {entry.name}
                   </td>
                   <td className="px-3 py-2.5 font-mono text-zinc-400 hidden sm:table-cell sm:px-4">
-                    {entry.maskedContact || entry.maskedEmail}
+                    {entry.maskedContact || entry.maskedEmail || entry.discordId || '—'}
                   </td>
                   <td className="px-3 py-2.5 text-right font-mono tabular-nums whitespace-nowrap text-emerald-400 sm:px-4">
                     {formatTimestampWithSeconds(entry.registeredAt)}

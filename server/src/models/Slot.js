@@ -15,14 +15,16 @@ const entrySchema = new mongoose.Schema(
     },
     email: {
       type: String,
-      required: true,
+      required: false,
+      default: '',
       trim: true,
       lowercase: true,
       maxlength: 120,
     },
     contact: {
       type: String,
-      required: true,
+      required: false,
+      default: '',
       trim: true,
       maxlength: 10,
     },

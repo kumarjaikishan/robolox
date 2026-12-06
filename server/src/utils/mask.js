@@ -16,8 +16,9 @@ export function formatPublicEntry(entry) {
     _id: entry._id,
     serialNumber: entry.serialNumber,
     name: entry.name,
-    maskedEmail: maskEmail(entry.email),
-    maskedContact: maskContact(entry.contact),
+    maskedEmail: entry.email ? maskEmail(entry.email) : '',
+    maskedContact: entry.contact ? maskContact(entry.contact) : '',
+    discordId: entry.discordId || '',
     registeredAt: entry.registeredAt,
   };
 }

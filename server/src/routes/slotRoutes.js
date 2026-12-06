@@ -40,19 +40,19 @@ router.post('/redeem', redeemLimiter, async (req, res) => {
   try {
     const { slotId, name, email, contact, discordId, code } = req.body || {};
 
-    if (!name?.trim() || !email?.trim() || !contact?.trim() || !code?.trim()) {
+    if (!name?.trim() || !code?.trim()) {
       return res.status(400).json({
-        error: 'Name, email, 10-digit contact, and code are all required.',
+        error: 'Name and code are required.',
       });
     }
 
-    const emailNormalized = String(email).trim().toLowerCase();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailNormalized)) {
+    const emailNormalized = email ? String(email).trim().toLowerCase() : '';
+    if (emailNormalized && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailNormalized)) {
       return res.status(400).json({ error: 'Please enter a valid email address.' });
     }
 
-    const contactNormalized = String(contact).trim();
-    if (!/^\d{10}$/.test(contactNormalized)) {
+    const contactNormalized = contact ? String(contact).trim() : '';
+    if (contactNormalized && !/^\d{10}$/.test(contactNormalized)) {
       return res.status(400).json({
         error: 'Contact number must be exactly 10 digits.',
       });
@@ -62,6 +62,12 @@ router.post('/redeem', redeemLimiter, async (req, res) => {
     if (discordNormalized && !/^[a-zA-Z0-9]+$/.test(discordNormalized)) {
       return res.status(400).json({
         error: 'Discord ID must contain only alphanumeric characters.',
+      });
+    }
+
+    if (!emailNormalized && !contactNormalized && !discordNormalized) {
+      return res.status(400).json({
+        error: 'Please provide at least one contact method (Email, Contact Number, or Discord ID).',
       });
     }
 
@@ -122,12 +128,23 @@ router.post('/redeem', redeemLimiter, async (req, res) => {
         };
       }
 
-      // Prevent duplicate entry by same email or contact for this slot
-      const alreadyEntered = slot.entries.some(
-        (entry) =>
-          entry.email.toLowerCase() === emailNormalized ||
-          entry.contact.toLowerCase() === contactNormalized.toLowerCase()
-      );
+      // Prevent duplicate entry by same non-empty email, contact, or discordId for this slot
+      const alreadyEntered = slot.entries.some((entry) => {
+        if (emailNormalized && entry.email && entry.email.toLowerCase() === emailNormalized) {
+          return true;
+        }
+        if (contactNormalized && entry.contact && entry.contact === contactNormalized) {
+          return true;
+        }
+        if (
+          discordNormalized &&
+          entry.discordId &&
+          entry.discordId.toLowerCase() === discordNormalized.toLowerCase()
+        ) {
+          return true;
+        }
+        return false;
+      });
       if (alreadyEntered) {
         return {
           status: 409,
@@ -139,14 +156,18 @@ router.post('/redeem', redeemLimiter, async (req, res) => {
       const registeredAt = new Date();
       const willBeFull = serialNumber >= slot.maxSlots;
 
-      // Atomic DB-level guard: only push if entries.length < maxSlots and email not already present
+      const duplicateGuards = {};
+      if (emailNormalized) duplicateGuards['entries.email'] = { $ne: emailNormalized };
+      if (contactNormalized) duplicateGuards['entries.contact'] = { $ne: contactNormalized };
+
+      // Atomic DB-level guard: only push if entries.length < maxSlots and no duplicate
       const updatedSlot = await Slot.findOneAndUpdate(
         {
           _id: slot._id,
           isActive: true,
           status: 'open',
           $expr: { $lt: [{ $size: '$entries' }, '$maxSlots'] },
-          'entries.email': { $ne: emailNormalized },
+          ...duplicateGuards,
         },
         {
           $push: {

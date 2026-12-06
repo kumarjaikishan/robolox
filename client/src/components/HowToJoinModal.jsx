@@ -4,11 +4,11 @@ import { Modal } from './ui/Modal';
 const STEPS = [
   {
     title: 'Fill Your Details First (Required)',
-    desc: 'Click the Profile button at the top and enter your real Name, Email, and 10-digit Contact Number (Discord ID is optional). Correct details are mandatory so we can contact you if you win.',
+    desc: 'Click the Profile button at the top and enter your Name / Gamer Tag plus at least one contact method (Discord ID, Email, or Contact Number) so we can reach you if you win.',
   },
   {
-    title: 'Subscribe to Doz Playz',
-    desc: 'Make sure you are subscribed to the Doz Playz (@dozplayz) YouTube channel so you do not miss any live drops.',
+    title: 'Follow Doz Playz (Optional)',
+    desc: 'Subscribing to Doz Playz (@dozplayz) is completely optional and not required to enter or win, though it helps you catch live drops.',
   },
   {
     title: 'Watch the Live Stream / Video Carefully',
