@@ -16,9 +16,9 @@ const HOW_TO_SEEN_KEY = 'dozplayz_how_to_seen_v1';
 function loadStoredTheme() {
   try {
     const saved = localStorage.getItem(THEME_STORAGE_KEY);
-    return saved === 'light' ? 'light' : 'dark';
+    return saved === 'dark' ? 'dark' : 'light';
   } catch {
-    return 'dark';
+    return 'light';
   }
 }
 
