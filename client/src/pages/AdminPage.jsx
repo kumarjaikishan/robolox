@@ -24,7 +24,7 @@ import { Modal } from '../components/ui/Modal';
 import { ConfirmModal } from '../components/ui/ConfirmModal';
 
 const ADMIN_KEY_STORAGE = 'dozplayz_admin_secret';
-const PRESET_SLOTS = [5, 10, 15, 25];
+const PRESET_SLOTS = [1, 5, 10, 15, 25];
 
 export default function AdminPage({ channel = null }) {
   const [secret, setSecret] = useState(() => sessionStorage.getItem(ADMIN_KEY_STORAGE) || '');
@@ -40,7 +40,7 @@ export default function AdminPage({ channel = null }) {
     title: '',
     reward: '',
     secretCode: '',
-    maxSlots: 5,
+    maxSlots: 1,
     timing: 'immediate',
     startsAt: '',
     isLocked: false,
@@ -158,7 +158,7 @@ export default function AdminPage({ channel = null }) {
         title: '',
         reward: '',
         secretCode: '',
-        maxSlots: 5,
+        maxSlots: 1,
         timing: 'immediate',
         startsAt: '',
         isLocked: false,
