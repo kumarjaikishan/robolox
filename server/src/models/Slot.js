@@ -49,13 +49,13 @@ const slotSchema = new mongoose.Schema(
       type: String,
       required: true,
       trim: true,
-      maxlength: 120,
+      maxlength: 300,
     },
     reward: {
       type: String,
       trim: true,
       default: 'Exclusive Viewer Drop',
-      maxlength: 160,
+      maxlength: 500,
     },
     secretCode: {
       type: String,

@@ -76,6 +76,9 @@ router.post('/slots', async (req, res) => {
     res.status(201).json({ slot });
   } catch (err) {
     console.error('[AdminCreateSlot]', err);
+    if (err.name === 'ValidationError') {
+      return res.status(400).json({ error: err.message });
+    }
     res.status(500).json({ error: 'Failed to create slot' });
   }
 });
@@ -144,6 +147,9 @@ router.put('/slots/:id', async (req, res) => {
     res.json({ slot });
   } catch (err) {
     console.error('[AdminUpdateSlot]', err);
+    if (err.name === 'ValidationError') {
+      return res.status(400).json({ error: err.message });
+    }
     res.status(500).json({ error: 'Failed to update slot' });
   }
 });
