@@ -544,12 +544,13 @@ export default function AdminPage({ channel = null }) {
             <label className="mb-1 block text-xs font-medium text-zinc-400">
               Reward Description
             </label>
-            <input
-              type="text"
+            <textarea
+              rows={3}
+              maxLength={500}
               value={form.reward}
               onChange={(e) => setForm((f) => ({ ...f, reward: e.target.value }))}
               placeholder="e.g. 5x Gift Cards"
-              className="w-full rounded-md border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm text-zinc-100 placeholder:text-zinc-600 focus:border-rose-500 focus:outline-none"
+              className="w-full resize-y rounded-md border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm text-zinc-100 placeholder:text-zinc-600 focus:border-rose-500 focus:outline-none"
             />
           </div>
 
@@ -728,40 +729,54 @@ export default function AdminPage({ channel = null }) {
           slots.map((slot) => {
             const entries = slot.entries || [];
             const isFull = slot.status === 'full' || entries.length >= slot.maxSlots;
+            const isScheduled =
+              Boolean(slot.startsAt) && new Date(slot.startsAt).getTime() > Date.now();
+            const primaryStatus = slot.winnersAnnounced
+              ? 'announced'
+              : slot.status === 'closed'
+              ? 'closed'
+              : isFull
+              ? 'full'
+              : isScheduled
+              ? 'scheduled'
+              : slot.isLocked
+              ? 'locked'
+              : 'open';
 
             return (
               <div
                 key={slot._id}
                 className="rounded-lg border border-zinc-800 bg-[#111113] overflow-hidden"
               >
-                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-800/80 p-4">
-                  <div>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <h3 className="text-sm font-semibold text-zinc-100">{slot.title}</h3>
+                <div className="flex flex-col gap-3.5 border-b border-zinc-800/80 p-4 sm:p-5">
+                  <div className="flex flex-wrap items-start justify-between gap-2.5">
+                    <div className="min-w-0 flex-1">
+                      <h3 className="font-display text-base font-bold tracking-tight text-zinc-100 break-words">
+                        {slot.title}
+                      </h3>
+                      <p className="mt-1 text-xs text-zinc-400">
+                        Code:{' '}
+                        <span className="font-mono font-semibold text-zinc-200">
+                          {slot.secretCode}
+                        </span>{' '}
+                        • Claimed:{' '}
+                        <span className="font-mono tabular-nums text-zinc-200">
+                          {entries.length} / {slot.maxSlots}
+                        </span>
+                      </p>
+                    </div>
+
+                    <div className="flex shrink-0 flex-wrap items-center gap-1.5">
                       {slot.isActive && (
-                        <span className="rounded border border-rose-500/30 bg-rose-500/10 px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wider text-rose-300">
+                        <span className="rounded border border-rose-500/30 bg-rose-500/10 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider text-rose-300">
                           Active
                         </span>
                       )}
-                      <StatusBadge status={isFull ? 'full' : slot.status} />
-                      {slot.isLocked && <StatusBadge status="locked" label="Locked" />}
-                      {slot.winnersAnnounced && (
-                        <StatusBadge status="announced" label="Announced" />
-                      )}
+                      <StatusBadge status={primaryStatus} />
                     </div>
-                    <p className="mt-1 text-xs text-zinc-400">
-                      Code:{' '}
-                      <span className="font-mono font-semibold text-zinc-200">
-                        {slot.secretCode}
-                      </span>{' '}
-                      • Claimed:{' '}
-                      <span className="font-mono tabular-nums text-zinc-200">
-                        {entries.length} / {slot.maxSlots}
-                      </span>
-                    </p>
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2 pt-0.5">
                     {slot.status === 'closed' ? (
                       <button
                         type="button"
@@ -990,11 +1005,12 @@ export default function AdminPage({ channel = null }) {
             <label className="mb-1 block text-xs font-medium text-zinc-400">
               Reward Description
             </label>
-            <input
-              type="text"
+            <textarea
+              rows={3}
+              maxLength={500}
               value={editForm.reward}
               onChange={(e) => setEditForm((f) => ({ ...f, reward: e.target.value }))}
-              className="w-full rounded-md border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm text-zinc-100 focus:border-rose-500 focus:outline-none"
+              className="w-full resize-y rounded-md border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm text-zinc-100 focus:border-rose-500 focus:outline-none"
             />
           </div>
 

@@ -142,7 +142,9 @@ export function CodeRedeemCard({ slot, profile, onRedeem, onRequireProfile }) {
             {slot.title}
           </h2>
           {slot.reward && (
-            <p className="mt-0.5 text-xs text-zinc-400">Reward: {slot.reward}</p>
+            <p className="mt-0.5 whitespace-pre-line text-xs text-zinc-400">
+              Reward: {slot.reward}
+            </p>
           )}
         </div>
         <StatusBadge

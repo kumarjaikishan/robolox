@@ -159,6 +159,7 @@ router.post('/redeem', redeemLimiter, async (req, res) => {
       const duplicateGuards = {};
       if (emailNormalized) duplicateGuards['entries.email'] = { $ne: emailNormalized };
       if (contactNormalized) duplicateGuards['entries.contact'] = { $ne: contactNormalized };
+      if (discordNormalized) duplicateGuards['entries.discordId'] = { $ne: discordNormalized };
 
       // Atomic DB-level guard: only push if entries.length < maxSlots and no duplicate
       const updatedSlot = await Slot.findOneAndUpdate(

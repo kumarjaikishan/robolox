@@ -429,7 +429,8 @@ html:not(.dark) nav .bg-rose-500\/10 {
 }
 
 html:not(.dark) .placeholder\:text-zinc-600::placeholder,
-html:not(.dark) input::placeholder {
+html:not(.dark) input::placeholder,
+html:not(.dark) textarea::placeholder {
   color: #52525b;
   opacity: 1;
 }
@@ -508,7 +509,8 @@ html:not(.dark) [role="dialog"] > div.relative {
 }
 
 /* Inset Neumorphic Inputs */
-html.dark input:not([type="checkbox"]):not([type="radio"]) {
+html.dark input:not([type="checkbox"]):not([type="radio"]),
+html.dark textarea {
   background-color: #0b0c10;
   border-color: rgba(255, 255, 255, 0.06);
   box-shadow:
@@ -516,7 +518,8 @@ html.dark input:not([type="checkbox"]):not([type="radio"]) {
     inset -2px -2px 6px rgba(255, 255, 255, 0.03);
 }
 
-html:not(.dark) input:not([type="checkbox"]):not([type="radio"]) {
+html:not(.dark) input:not([type="checkbox"]):not([type="radio"]),
+html:not(.dark) textarea {
   background-color: #e4e8ef;
   border-color: rgba(255, 255, 255, 0.55);
   box-shadow:
