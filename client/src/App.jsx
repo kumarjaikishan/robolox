@@ -7,9 +7,11 @@ import { Footer } from './components/Footer';
 import { PageSkeleton } from './components/ui/SkeletonBlock';
 import { GamingCursor } from './components/ui/GamingCursor';
 import { ViewerProfileModal } from './components/ViewerProfileModal';
+import { HowToJoinModal } from './components/HowToJoinModal';
 
 const PROFILE_STORAGE_KEY = 'dozplayz_viewer_profile_v1';
 const THEME_STORAGE_KEY = 'dozplayz_theme_v1';
+const HOW_TO_SEEN_KEY = 'dozplayz_how_to_seen_v1';
 
 function loadStoredTheme() {
   try {
@@ -50,6 +52,22 @@ export default function App() {
   const [profileModalOpen, setProfileModalOpen] = useState(false);
   const [profilePrompt, setProfilePrompt] = useState('');
   const [theme, setTheme] = useState(loadStoredTheme);
+  const [howToOpen, setHowToOpen] = useState(() => {
+    try {
+      return !localStorage.getItem(HOW_TO_SEEN_KEY);
+    } catch {
+      return false;
+    }
+  });
+
+  const handleCloseHowTo = () => {
+    setHowToOpen(false);
+    try {
+      localStorage.setItem(HOW_TO_SEEN_KEY, '1');
+    } catch {
+      // ignore storage errors
+    }
+  };
 
   useEffect(() => {
     const root = document.documentElement;
@@ -149,6 +167,7 @@ export default function App() {
             profile={profile}
             theme={theme}
             onToggleTheme={toggleTheme}
+            onOpenHowTo={() => setHowToOpen(true)}
             onOpenProfile={() => {
               setProfilePrompt('');
               setProfileModalOpen(true);
@@ -187,6 +206,8 @@ export default function App() {
             onSave={handleSaveProfile}
             promptMessage={profilePrompt}
           />
+
+          <HowToJoinModal open={howToOpen} onClose={handleCloseHowTo} />
 
           <Footer />
         </div>
