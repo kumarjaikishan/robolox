@@ -100,14 +100,9 @@ export default function AdminPage({ channel = null }) {
       if (!updatedSlot) return;
       setSlots((prev) => {
         const exists = prev.some((s) => s._id === updatedSlot._id);
-        const normalized = prev.map((s) =>
-          s._id === updatedSlot._id
-            ? updatedSlot
-            : updatedSlot.isActive
-            ? { ...s, isActive: false }
-            : s
-        );
-        return exists ? normalized : [updatedSlot, ...normalized];
+        return exists
+          ? prev.map((s) => (s._id === updatedSlot._id ? updatedSlot : s))
+          : [updatedSlot, ...prev];
       });
     };
 
@@ -153,9 +148,7 @@ export default function AdminPage({ channel = null }) {
         isLocked: form.timing === 'schedule' ? true : Boolean(form.isLocked),
       });
       setSlots((prev) => {
-        const withoutDup = prev
-          .filter((s) => s._id !== slot._id)
-          .map((s) => ({ ...s, isActive: false }));
+        const withoutDup = prev.filter((s) => s._id !== slot._id);
         return [slot, ...withoutDup];
       });
       setForm({
@@ -196,21 +189,32 @@ export default function AdminPage({ channel = null }) {
     const nextStatus = slot.status === 'closed' ? 'open' : 'closed';
     try {
       const { slot: updated } = await api.updateSlotStatus(secret, slot._id, nextStatus);
-      setSlots((prev) =>
-        prev.map((s) =>
-          s._id === updated._id
-            ? updated
-            : updated.isActive
-            ? { ...s, isActive: false }
-            : s
-        )
-      );
+      setSlots((prev) => prev.map((s) => (s._id === updated._id ? updated : s)));
       setActionMessage({
         type: 'success',
         text:
           nextStatus === 'open'
             ? `Reopened "${updated.title}" — now accepting entries!`
             : `Closed "${updated.title}".`,
+      });
+    } catch (err) {
+      setActionMessage({ type: 'error', text: err.message });
+    }
+  };
+
+  const handleToggleActive = async (slot) => {
+    try {
+      const { slot: updated } = await api.updateSlotActive(
+        secret,
+        slot._id,
+        !slot.isActive
+      );
+      setSlots((prev) => prev.map((s) => (s._id === updated._id ? updated : s)));
+      setActionMessage({
+        type: 'success',
+        text: updated.isActive
+          ? `"${updated.title}" is now visible on the main DropZone page.`
+          : `"${updated.title}" moved to Recent Completed Drops.`,
       });
     } catch (err) {
       setActionMessage({ type: 'error', text: err.message });
@@ -850,6 +854,29 @@ export default function AdminPage({ channel = null }) {
                       <span>
                         {slot.winnersAnnounced ? 'Winners Announced' : 'Announce Winners'}
                       </span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => handleToggleActive(slot)}
+                      className="inline-flex items-center gap-1 rounded-md border border-zinc-800 bg-zinc-900 px-2.5 py-1.5 text-xs text-zinc-200 hover:bg-zinc-800"
+                      title={
+                        slot.isActive
+                          ? 'Move to Recent Completed Drops (hide from live section)'
+                          : 'Show on main DropZone page'
+                      }
+                    >
+                      {slot.isActive ? (
+                        <>
+                          <EyeOff className="h-3.5 w-3.5" />
+                          <span>Archive</span>
+                        </>
+                      ) : (
+                        <>
+                          <Eye className="h-3.5 w-3.5" />
+                          <span>Show Live</span>
+                        </>
+                      )}
                     </button>
 
                     <button

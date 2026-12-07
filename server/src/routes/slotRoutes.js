@@ -16,22 +16,22 @@ function withSlotLock(slotId, fn) {
   return next;
 }
 
-// GET /api/slots/active - Public active slot + recent completed drops
+// GET /api/slots/active - Public active slots + recent completed drops
 router.get('/active', async (_req, res) => {
   try {
-    const activeSlot = await Slot.findOne({ isActive: true }).sort({ createdAt: -1 }).lean();
+    const activeSlots = await Slot.find({ isActive: true }).sort({ createdAt: -1 }).lean();
     const recentSlots = await Slot.find({ isActive: false })
       .sort({ createdAt: -1 })
-      .limit(5)
+      .limit(8)
       .lean();
 
     res.json({
-      activeSlot: formatPublicSlot(activeSlot),
+      activeSlots: activeSlots.map(formatPublicSlot),
       recentSlots: recentSlots.map(formatPublicSlot),
     });
   } catch (err) {
     console.error('[SlotActive]', err);
-    res.status(500).json({ error: 'Failed to load active slot' });
+    res.status(500).json({ error: 'Failed to load active slots' });
   }
 });
 

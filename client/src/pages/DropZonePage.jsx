@@ -20,7 +20,7 @@ export default function DropZonePage({
   profile,
   onRequireProfile,
 }) {
-  const [activeSlot, setActiveSlot] = useState(null);
+  const [activeSlots, setActiveSlots] = useState([]);
   const [recentSlots, setRecentSlots] = useState([]);
   const [loading, setLoading] = useState(true);
   const [selectedRecentSlot, setSelectedRecentSlot] = useState(null);
@@ -32,10 +32,10 @@ export default function DropZonePage({
       .getActiveSlot()
       .then((data) => {
         if (!mounted) return;
-        setActiveSlot(data.activeSlot);
+        setActiveSlots(data.activeSlots || []);
         setRecentSlots(data.recentSlots || []);
       })
-      .catch((err) => console.error('Failed to load active slot:', err))
+      .catch((err) => console.error('Failed to load active slots:', err))
       .finally(() => {
         if (mounted) setLoading(false);
       });
@@ -46,56 +46,105 @@ export default function DropZonePage({
   }, []);
 
   useEffect(() => {
-    const onSlotCreated = (newSlot) => {
-      setActiveSlot(newSlot);
-    };
-
-    const onSlotUpdated = (updatedSlot) => {
-      setActiveSlot((prev) =>
-        prev && updatedSlot && prev._id === updatedSlot._id ? updatedSlot : prev
-      );
-    };
-
-    const onSlotEntry = (payload) => {
-      setActiveSlot((prev) => {
-        if (!prev || prev._id !== payload.slotId) return prev;
-        const exists = prev.entries?.some((e) => e.serialNumber === payload.entry.serialNumber);
-        const nextEntries = exists ? prev.entries : [...(prev.entries || []), payload.entry];
-        return {
-          ...prev,
-          filledCount: payload.filledCount,
-          remainingSlots: payload.remainingSlots,
-          status: payload.status,
-          entries: nextEntries,
-        };
+    const upsertActive = (slot) => {
+      if (!slot) return;
+      setActiveSlots((prev) => {
+        const exists = prev.some((s) => s._id === slot._id);
+        return exists
+          ? prev.map((s) => (s._id === slot._id ? slot : s))
+          : [slot, ...prev];
       });
     };
 
+    const onSlotCreated = (newSlot) => {
+      if (!newSlot) return;
+      upsertActive(newSlot);
+      setRecentSlots((prev) => prev.filter((s) => s._id !== newSlot._id));
+    };
+
+    const onSlotUpdated = (updatedSlot) => {
+      if (!updatedSlot) return;
+      setActiveSlots((prev) =>
+        prev.map((s) => (s._id === updatedSlot._id ? updatedSlot : s))
+      );
+    };
+
+    const onSlotActive = (payload) => {
+      if (!payload) return;
+      if (payload.isActive && payload.slot) {
+        upsertActive(payload.slot);
+        setRecentSlots((prev) => prev.filter((s) => s._id !== payload.slotId));
+      } else {
+        setActiveSlots((prev) => prev.filter((s) => s._id !== payload.slotId));
+        api
+          .getActiveSlot()
+          .then((data) => setRecentSlots(data.recentSlots || []))
+          .catch(() => {});
+      }
+    };
+
+    const onSlotDeleted = (payload) => {
+      if (!payload?.slotId) return;
+      setActiveSlots((prev) => prev.filter((s) => s._id !== payload.slotId));
+    };
+
+    const onSlotEntry = (payload) => {
+      setActiveSlots((prev) =>
+        prev.map((slot) => {
+          if (slot._id !== payload.slotId) return slot;
+          const exists = slot.entries?.some(
+            (e) => e.serialNumber === payload.entry.serialNumber
+          );
+          const nextEntries = exists
+            ? slot.entries
+            : [...(slot.entries || []), payload.entry];
+          return {
+            ...slot,
+            filledCount: payload.filledCount,
+            remainingSlots: payload.remainingSlots,
+            status: payload.status,
+            entries: nextEntries,
+          };
+        })
+      );
+    };
+
     const onSlotFull = (payload) => {
-      setActiveSlot((prev) =>
-        prev && prev._id === payload.slotId
-          ? { ...prev, status: 'full', remainingSlots: 0, filledCount: payload.filledCount }
-          : prev
+      setActiveSlots((prev) =>
+        prev.map((slot) =>
+          slot._id === payload.slotId
+            ? {
+                ...slot,
+                status: 'full',
+                remainingSlots: 0,
+                filledCount: payload.filledCount,
+              }
+            : slot
+        )
       );
     };
 
     const onSlotStatus = (payload) => {
-      setActiveSlot((prev) =>
-        prev && prev._id === payload.slotId ? { ...prev, status: payload.status } : prev
+      setActiveSlots((prev) =>
+        prev.map((slot) =>
+          slot._id === payload.slotId ? { ...slot, status: payload.status } : slot
+        )
       );
     };
 
     const onWinnersAnnounced = (payload) => {
-      setActiveSlot((prev) =>
-        prev && prev._id === payload.slotId
-          ? {
-              ...prev,
-              status: payload.status || 'closed',
-              winnersAnnounced: true,
-              announcedAt: payload.announcedAt,
-              entries: payload.winners || prev.entries,
-            }
-          : prev
+      setActiveSlots((prev) =>
+        prev.map((slot) =>
+          slot._id === payload.slotId
+            ? {
+                ...slot,
+                status: payload.status || 'closed',
+                winnersAnnounced: true,
+                announcedAt: payload.announcedAt,
+                entries: payload.winners || slot.entries,
+              }
+            : slot
+        )
       );
     };
 
@@ -106,6 +155,8 @@ export default function DropZonePage({
 
     socket.on('slot:created', onSlotCreated);
     socket.on('slot:updated', onSlotUpdated);
+    socket.on('slot:active', onSlotActive);
+    socket.on('slot:deleted', onSlotDeleted);
     socket.on('slot:entry', onSlotEntry);
     socket.on('slot:full', onSlotFull);
     socket.on('slot:status', onSlotStatus);
@@ -115,6 +166,8 @@ export default function DropZonePage({
     return () => {
       socket.off('slot:created', onSlotCreated);
       socket.off('slot:updated', onSlotUpdated);
+      socket.off('slot:active', onSlotActive);
+      socket.off('slot:deleted', onSlotDeleted);
       socket.off('slot:entry', onSlotEntry);
       socket.off('slot:full', onSlotFull);
       socket.off('slot:status', onSlotStatus);
@@ -126,7 +179,9 @@ export default function DropZonePage({
   const handleRedeem = async (payload) => {
     const data = await api.redeemCode(payload);
     if (data.slot) {
-      setActiveSlot(data.slot);
+      setActiveSlots((prev) =>
+        prev.map((s) => (s._id === data.slot._id ? data.slot : s))
+      );
     }
     return data;
   };
@@ -134,10 +189,6 @@ export default function DropZonePage({
   if (loading) {
     return <PageSkeleton />;
   }
-
-  const showLiveEntries = Boolean(
-    activeSlot && !activeSlot.isLocked && activeSlot.status !== 'closed'
-  );
 
   return (
     <div className="space-y-4">
@@ -150,32 +201,53 @@ export default function DropZonePage({
         />
       </div>
 
-      <WinnerAnnouncementBanner slot={activeSlot} />
-
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-        <div
-          className={`${
-            showLiveEntries ? 'lg:col-span-5' : 'lg:col-span-12'
-          } animate-slide-left`}
-        >
+      {activeSlots.length === 0 ? (
+        <div className="animate-slide-left">
           <CodeRedeemCard
-            slot={activeSlot}
+            slot={null}
             profile={profile}
             onRedeem={handleRedeem}
             onRequireProfile={onRequireProfile}
           />
         </div>
+      ) : (
+        <div className="space-y-5">
+          {activeSlots.map((slot) => {
+            const showLiveEntries = Boolean(!slot.isLocked && slot.status !== 'closed');
 
-        {showLiveEntries && (
-          <div className="lg:col-span-7 animate-slide-right">
-            <LiveEntriesFeed
-              slot={activeSlot}
-              connected={connected}
-              typingUsers={typingUsers}
-            />
-          </div>
-        )}
-      </div>
+            return (
+              <div key={slot._id} className="space-y-4">
+                <WinnerAnnouncementBanner slot={slot} />
+
+                <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+                  <div
+                    className={`${
+                      showLiveEntries ? 'lg:col-span-5' : 'lg:col-span-12'
+                    } animate-slide-left`}
+                  >
+                    <CodeRedeemCard
+                      slot={slot}
+                      profile={profile}
+                      onRedeem={handleRedeem}
+                      onRequireProfile={onRequireProfile}
+                    />
+                  </div>
+
+                  {showLiveEntries && (
+                    <div className="lg:col-span-7 animate-slide-right">
+                      <LiveEntriesFeed
+                        slot={slot}
+                        connected={connected}
+                        typingUsers={typingUsers}
+                      />
+                    </div>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
 
       {recentSlots.length > 0 && (
         <section className="animate-slide-up rounded-lg border border-zinc-800 bg-[#111113] p-4 sm:p-5">

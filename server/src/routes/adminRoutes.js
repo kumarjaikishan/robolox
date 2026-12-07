@@ -51,9 +51,6 @@ router.post('/slots', async (req, res) => {
     const isFutureScheduled = parsedStartsAt && parsedStartsAt.getTime() > Date.now();
     const resolvedLocked = isFutureScheduled ? true : Boolean(isLocked);
 
-    // Deactivate previous active slots
-    await Slot.updateMany({ isActive: true }, { $set: { isActive: false } });
-
     const slot = await Slot.create({
       title: String(title).trim(),
       reward: reward?.trim() || 'Exclusive Viewer Drop',
@@ -213,10 +210,7 @@ router.patch('/slots/:id/status', async (req, res) => {
       if (slot.startsAt && new Date(slot.startsAt).getTime() > Date.now()) {
         slot.startsAt = null;
       }
-      if (!slot.isActive) {
-        await Slot.updateMany({ _id: { $ne: slot._id }, isActive: true }, { $set: { isActive: false } });
-        slot.isActive = true;
-      }
+      slot.isActive = true;
     }
 
     await slot.save();
@@ -309,6 +303,35 @@ router.delete('/slots/:id/entries/:entryId', async (req, res) => {
   }
 });
 
+// PATCH /api/admin/slots/:id/active - Toggle whether a drop is shown on the main page or archived
+router.patch('/slots/:id/active', async (req, res) => {
+  try {
+    const { isActive } = req.body || {};
+    const slot = await Slot.findById(req.params.id);
+    if (!slot) {
+      return res.status(404).json({ error: 'Slot not found' });
+    }
+
+    slot.isActive = Boolean(isActive);
+    await slot.save();
+
+    const io = req.app.get('io');
+    if (io) {
+      io.emit('slot:active', {
+        slotId: String(slot._id),
+        isActive: slot.isActive,
+        slot: slot.isActive ? formatPublicSlot(slot.toObject()) : null,
+      });
+      io.to('admin').emit('admin:slot_update', slot.toObject());
+    }
+
+    res.json({ slot });
+  } catch (err) {
+    console.error('[AdminActive]', err);
+    res.status(500).json({ error: 'Failed to update active visibility' });
+  }
+});
+
 // DELETE /api/admin/slots/:id - Remove a slot
 router.delete('/slots/:id', async (req, res) => {
   try {
@@ -319,7 +342,7 @@ router.delete('/slots/:id', async (req, res) => {
 
     const io = req.app.get('io');
     if (io && deleted.isActive) {
-      io.emit('slot:created', null);
+      io.emit('slot:deleted', { slotId: String(deleted._id) });
     }
 
     res.json({ deletedId: req.params.id });

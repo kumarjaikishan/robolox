@@ -77,6 +77,13 @@ export const api = {
       body: JSON.stringify({ isLocked }),
     }),
 
+  updateSlotActive: (secret, slotId, isActive) =>
+    request(`/api/admin/slots/${slotId}/active`, {
+      method: 'PATCH',
+      headers: { 'x-admin-secret': secret },
+      body: JSON.stringify({ isActive }),
+    }),
+
   deleteSlot: (secret, slotId) =>
     request(`/api/admin/slots/${slotId}`, {
       method: 'DELETE',
