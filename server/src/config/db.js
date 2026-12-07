@@ -7,7 +7,11 @@ export async function connectDatabase() {
 
   try {
     await mongoose.connect(uri, {
-      serverSelectionTimeoutMS: 8000,
+      maxPoolSize: 20,
+      minPoolSize: 2,
+      maxIdleTimeMS: 30000,
+      socketTimeoutMS: 45000,
+      serverSelectionTimeoutMS: 10000,
     });
     console.log(`[DB] Connected to MongoDB: ${uri}`);
     return { mode: 'mongodb', uri };
