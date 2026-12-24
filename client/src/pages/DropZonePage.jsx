@@ -24,7 +24,7 @@ export default function DropZonePage({
   const [recentSlots, setRecentSlots] = useState([]);
   const [loading, setLoading] = useState(true);
   const [selectedRecentSlot, setSelectedRecentSlot] = useState(null);
-  const [typingUsers, setTypingUsers] = useState([]);
+  const [typingBySlot, setTypingBySlot] = useState({});
 
   useEffect(() => {
     let mounted = true;
@@ -150,9 +150,26 @@ export default function DropZonePage({
 
     const onTypingUsers = (payload) => {
       const list = Array.isArray(payload?.typers) ? payload.typers : [];
-      setTypingUsers(list.filter((t) => t.id !== socket.id).map((t) => t.name));
+      const grouped = {};
+      for (const item of list) {
+        if (item.id === socket.id || !item.slotId) continue;
+        if (!grouped[item.slotId]) grouped[item.slotId] = [];
+        grouped[item.slotId].push(item.name);
+      }
+      setTypingBySlot(grouped);
     };
 
+    const onReconnect = () => {
+      api
+        .getActiveSlot()
+        .then((data) => {
+          setActiveSlots(data.activeSlots || []);
+          setRecentSlots(data.recentSlots || []);
+        })
+        .catch(() => {});
+    };
+
+    socket.on('connect', onReconnect);
     socket.on('slot:created', onSlotCreated);
     socket.on('slot:updated', onSlotUpdated);
     socket.on('slot:active', onSlotActive);
@@ -164,6 +181,7 @@ export default function DropZonePage({
     socket.on('typing:users', onTypingUsers);
 
     return () => {
+      socket.off('connect', onReconnect);
       socket.off('slot:created', onSlotCreated);
       socket.off('slot:updated', onSlotUpdated);
       socket.off('slot:active', onSlotActive);
@@ -238,7 +256,7 @@ export default function DropZonePage({
                       <LiveEntriesFeed
                         slot={slot}
                         connected={connected}
-                        typingUsers={typingUsers}
+                        typingUsers={typingBySlot[slot._id] || []}
                       />
                     </div>
                   )}

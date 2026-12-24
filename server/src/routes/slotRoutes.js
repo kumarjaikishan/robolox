@@ -167,6 +167,7 @@ router.post('/redeem', redeemLimiter, async (req, res) => {
           _id: slot._id,
           isActive: true,
           status: 'open',
+          isLocked: { $ne: true },
           $expr: { $lt: [{ $size: '$entries' }, '$maxSlots'] },
           ...duplicateGuards,
         },

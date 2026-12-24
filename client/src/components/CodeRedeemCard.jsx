@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Clock, KeyRound, Lock } from 'lucide-react';
 import { socket } from '../lib/socket';
+import { formatFullDateTime } from '../lib/formatters';
 import { StatusBadge } from './ui/StatusBadge';
 import { EmptyState } from './ui/EmptyState';
 import { StatusModal } from './ui/StatusModal';
@@ -48,26 +49,26 @@ export function CodeRedeemCard({ slot, profile, onRedeem, onRequireProfile }) {
   useEffect(() => {
     return () => {
       if (typingTimeoutRef.current) clearTimeout(typingTimeoutRef.current);
-      if (profile?.name) {
-        socket.emit('code:typing', { name: profile.name, typing: false });
+      if (profile?.name && slot?._id) {
+        socket.emit('code:typing', { slotId: slot._id, name: profile.name, typing: false });
       }
     };
-  }, [profile?.name]);
+  }, [profile?.name, slot?._id]);
 
   const emitTyping = (value) => {
     const name = profile?.name?.trim();
-    if (!name) return;
+    if (!name || !slot?._id) return;
 
     if (typingTimeoutRef.current) clearTimeout(typingTimeoutRef.current);
 
     if (!value.trim()) {
-      socket.emit('code:typing', { name, typing: false });
+      socket.emit('code:typing', { slotId: slot._id, name, typing: false });
       return;
     }
 
-    socket.emit('code:typing', { name, typing: true });
+    socket.emit('code:typing', { slotId: slot._id, name, typing: true });
     typingTimeoutRef.current = setTimeout(() => {
-      socket.emit('code:typing', { name, typing: false });
+      socket.emit('code:typing', { slotId: slot._id, name, typing: false });
     }, 2000);
   };
 
@@ -106,8 +107,8 @@ export function CodeRedeemCard({ slot, profile, onRedeem, onRequireProfile }) {
     }
 
     if (typingTimeoutRef.current) clearTimeout(typingTimeoutRef.current);
-    if (profile?.name) {
-      socket.emit('code:typing', { name: profile.name, typing: false });
+    if (profile?.name && slot?._id) {
+      socket.emit('code:typing', { slotId: slot._id, name: profile.name, typing: false });
     }
 
     setSubmitting(true);
@@ -192,6 +193,9 @@ export function CodeRedeemCard({ slot, profile, onRedeem, onRequireProfile }) {
               minutes={countdown.minutes}
               seconds={countdown.seconds}
             />
+            <p className="mt-3 text-center font-mono text-[11px] text-zinc-400">
+              Starts: {formatFullDateTime(slot.startsAt)}
+            </p>
           </div>
         </div>
       )}
@@ -250,8 +254,8 @@ export function CodeRedeemCard({ slot, profile, onRedeem, onRequireProfile }) {
                 emitTyping(val);
               }}
               onBlur={() => {
-                if (profile?.name) {
-                  socket.emit('code:typing', { name: profile.name, typing: false });
+                if (profile?.name && slot?._id) {
+                  socket.emit('code:typing', { slotId: slot._id, name: profile.name, typing: false });
                 }
               }}
               disabled={isFull || isClosed || isEntryLocked || submitting}

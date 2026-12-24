@@ -4,7 +4,7 @@ import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
 import { Server as SocketIOServer } from 'socket.io';
-import { connectDatabase } from './config/db.js';
+import { connectDatabase, disconnectDatabase } from './config/db.js';
 import channelRoutes from './routes/channelRoutes.js';
 import slotRoutes from './routes/slotRoutes.js';
 import adminRoutes from './routes/adminRoutes.js';
@@ -50,12 +50,13 @@ app.use('/api/channel', channelRoutes);
 app.use('/api/slots', slotRoutes);
 app.use('/api/admin', adminRoutes);
 
-const typingUsers = new Map(); // socket.id -> { name, timer }
+const typingUsers = new Map(); // socket.id -> { slotId, name, timer }
 
 function getTypingPayload() {
   return {
     typers: Array.from(typingUsers.entries()).map(([id, u]) => ({
       id,
+      slotId: u.slotId,
       name: u.name,
     })),
   };
@@ -80,12 +81,13 @@ io.on('connection', (socket) => {
     }
   });
 
-  socket.on('code:typing', ({ name, typing } = {}) => {
+  socket.on('code:typing', ({ slotId, name, typing } = {}) => {
     const cleanName = typeof name === 'string' ? name.trim().slice(0, 40) : '';
+    const cleanSlotId = typeof slotId === 'string' ? slotId : '';
     const existing = typingUsers.get(socket.id);
     if (existing?.timer) clearTimeout(existing.timer);
 
-    if (!typing || !cleanName) {
+    if (!typing || !cleanName || !cleanSlotId) {
       if (typingUsers.delete(socket.id)) {
         broadcastTypingUsers();
       }
@@ -98,7 +100,7 @@ io.on('connection', (socket) => {
       }
     }, 3000);
 
-    typingUsers.set(socket.id, { name: cleanName, timer });
+    typingUsers.set(socket.id, { slotId: cleanSlotId, name: cleanName, timer });
     broadcastTypingUsers();
   });
 
@@ -117,3 +119,14 @@ await connectDatabase();
 server.listen(PORT, () => {
   console.log(`[Server] Doz Playz Code Drops API listening on http://localhost:${PORT}`);
 });
+
+async function shutdown(signal) {
+  console.log(`[Server] ${signal} received. Closing HTTP server & database...`);
+  server.close(async () => {
+    await disconnectDatabase();
+    process.exit(0);
+  });
+}
+
+process.on('SIGINT', () => shutdown('SIGINT'));
+process.on('SIGTERM', () => shutdown('SIGTERM'));

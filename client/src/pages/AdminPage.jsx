@@ -718,16 +718,16 @@ export default function AdminPage({ channel = null }) {
       </Modal>
 
       {/* Slots & Live Entries Management */}
-      <section className="space-y-3">
-        <h2 className="text-sm font-semibold tracking-tight text-zinc-200">
-          All Drops & Registered Winners ({slots.length})
+      <div className="space-y-3">
+        <h2 className="text-sm font-semibold tracking-tight text-zinc-200 px-1">
+          All Drops &amp; Registered Winners ({slots.length})
         </h2>
 
         {!loading && slots.length === 0 ? (
           <EmptyState
             icon={Trophy}
             title="No code slots created yet"
-            description="Create your first slot above with a secret code and slot limit (5, 10, 15, etc.)."
+            description="Create your first slot above with a secret code and slot limit (1, 5, 10, 15, etc.)."
           />
         ) : (
           slots.map((slot) => {
@@ -748,9 +748,9 @@ export default function AdminPage({ channel = null }) {
               : 'open';
 
             return (
-              <div
+              <section
                 key={slot._id}
-                className="rounded-lg border border-zinc-800 bg-[#111113] overflow-hidden"
+                className="rounded-xl border border-zinc-800 bg-[#111113] overflow-hidden"
               >
                 <div className="flex flex-col gap-3.5 border-b border-zinc-800/80 p-4 sm:p-5">
                   <div className="flex flex-wrap items-start justify-between gap-2.5">
@@ -1001,11 +1001,11 @@ export default function AdminPage({ channel = null }) {
                     No entries registered for this slot yet.
                   </p>
                 )}
-              </div>
+              </section>
             );
           })
         )}
-      </section>
+      </div>
 
       <Modal
         open={Boolean(editingSlot)}
