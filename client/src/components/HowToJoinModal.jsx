@@ -38,14 +38,14 @@ export function HowToJoinModal({ open, onClose }) {
           {STEPS.map((step, idx) => (
             <li
               key={step.title}
-              className="flex items-start gap-3 rounded-md border border-zinc-800/80 bg-zinc-950/60 p-3"
+              className="neu-inset-sm flex items-start gap-3 rounded-lg p-3"
             >
-              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-rose-600 font-mono text-xs font-bold text-white">
+              <span className="neu-brand-mark flex h-6 w-6 shrink-0 items-center justify-center rounded-full font-mono text-xs font-bold">
                 {idx + 1}
               </span>
               <div className="min-w-0">
-                <h3 className="text-xs font-semibold text-zinc-100">{step.title}</h3>
-                <p className="mt-0.5 text-xs leading-relaxed text-zinc-400">
+                <h3 className="text-xs font-semibold neu-text-primary">{step.title}</h3>
+                <p className="mt-0.5 text-xs leading-relaxed neu-text-secondary">
                   {step.desc}
                 </p>
               </div>
@@ -57,7 +57,7 @@ export function HowToJoinModal({ open, onClose }) {
           <button
             type="button"
             onClick={onClose}
-            className="inline-flex items-center gap-1.5 rounded-md bg-rose-600 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-rose-500 active:scale-[0.98]"
+            className="neu-btn-primary inline-flex items-center gap-1.5 rounded-md px-4 py-2 text-xs font-semibold"
           >
             <CheckCircle2 className="h-3.5 w-3.5" />
             <span>OK, Got It</span>

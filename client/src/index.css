@@ -1,24 +1,343 @@
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
 
-@layer base {
-  html.dark {
-    color-scheme: dark;
-  }
+/* ==========================================================================
+   NEUMORPHISM (SOFT UI) DESIGN TOKENS — ADAPTED FROM HISAAB (LIGHT & DARK)
+   Single top-left light source (145°), opposing light highlight & dark shadow
+   ========================================================================== */
 
-  html:not(.dark) {
-    color-scheme: light;
+:root {
+  color-scheme: light;
+
+  --neu-bg: #e0e5ec;
+  --neu-bg-flat: #e0e5ec;
+  --neu-surface: linear-gradient(145deg, #eaeef4, #d3dae4);
+  --neu-surface-soft: linear-gradient(145deg, #e5eaf1, #d8dee7);
+  --neu-surface-hover: linear-gradient(145deg, #f0f4f9, #d9e0e9);
+  --neu-surface-inset: linear-gradient(145deg, #cfd6e0, #edf1f6);
+  --neu-surface-inset-soft: #d9dfe8;
+
+  --neu-shadow-dark: rgba(163, 177, 198, 0.66);
+  --neu-shadow-dark-strong: rgba(146, 162, 185, 0.78);
+  --neu-shadow-light: rgba(255, 255, 255, 0.92);
+  --neu-shadow-light-soft: rgba(255, 255, 255, 0.72);
+
+  --neu-bevel-top: rgba(255, 255, 255, 0.62);
+  --neu-bevel-bottom: rgba(163, 177, 198, 0.24);
+  --neu-border-rim: rgba(255, 255, 255, 0.42);
+
+  --neu-divider-dark: rgba(154, 168, 190, 0.42);
+  --neu-divider-light: rgba(255, 255, 255, 0.85);
+
+  --neu-text-primary: #1f2735;
+  --neu-text-secondary: #4a586e;
+  --neu-text-muted: #66758c;
+
+  /* Extruded shadow scales */
+  --neu-raised-lg:
+    10px 10px 22px var(--neu-shadow-dark),
+    -10px -10px 22px var(--neu-shadow-light),
+    inset 1px 1px 1px var(--neu-bevel-top);
+
+  --neu-raised-md:
+    6px 6px 14px var(--neu-shadow-dark),
+    -6px -6px 14px var(--neu-shadow-light),
+    inset 1px 1px 0 var(--neu-bevel-top);
+
+  --neu-raised-sm:
+    4px 4px 8px var(--neu-shadow-dark),
+    -4px -4px 8px var(--neu-shadow-light),
+    inset 1px 1px 0 var(--neu-bevel-top);
+
+  --neu-raised-xs:
+    2.5px 2.5px 5px var(--neu-shadow-dark),
+    -2.5px -2.5px 5px var(--neu-shadow-light),
+    inset 0.5px 0.5px 0 var(--neu-bevel-top);
+
+  /* Debossed / Inset shadow scales */
+  --neu-inset-md:
+    inset 5px 5px 10px var(--neu-shadow-dark),
+    inset -5px -5px 10px var(--neu-shadow-light);
+
+  --neu-inset-sm:
+    inset 3px 3px 6px var(--neu-shadow-dark),
+    inset -3px -3px 6px var(--neu-shadow-light);
+
+  --neu-inset-xs:
+    inset 2px 2px 4px var(--neu-shadow-dark),
+    inset -2px -2px 4px var(--neu-shadow-light);
+
+  --neu-topbar-shadow:
+    0 6px 16px rgba(163, 177, 198, 0.36),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.5);
+
+  --neu-footer-shadow:
+    0 -6px 16px rgba(163, 177, 198, 0.25),
+    inset 0 1px 0 rgba(255, 255, 255, 0.6);
+
+  /* Primary molded crimson accent (DropZone brand) */
+  --neu-primary-bg: linear-gradient(145deg, #f43f5e, #c8143c);
+  --neu-primary-hover: linear-gradient(145deg, #fb5774, #dc1b45);
+  --neu-primary-fg: #ffffff;
+  --neu-primary-shadow:
+    4px 4px 10px rgba(163, 98, 114, 0.48),
+    -3px -3px 8px rgba(255, 255, 255, 0.82),
+    inset 1px 1px 1px rgba(255, 255, 255, 0.34);
+  --neu-primary-shadow-pressed:
+    inset 3px 3px 6px rgba(120, 10, 34, 0.55),
+    inset -2px -2px 5px rgba(255, 160, 178, 0.28);
+
+  /* Slate molded accent (secondary primary) */
+  --neu-accent-bg: linear-gradient(145deg, #323c4e, #1b222e);
+  --neu-accent-bg-hover: linear-gradient(145deg, #3c485d, #222b3a);
+  --neu-accent-fg: #f5f7fb;
+  --neu-accent-shadow:
+    4px 4px 10px rgba(114, 128, 150, 0.55),
+    -3px -3px 8px rgba(255, 255, 255, 0.8),
+    inset 1px 1px 1px rgba(255, 255, 255, 0.18);
+  --neu-accent-shadow-pressed:
+    inset 3px 3px 6px rgba(8, 12, 18, 0.65),
+    inset -2px -2px 5px rgba(90, 106, 130, 0.3);
+
+  /* Semantic Emerald (Open / Live / Success) */
+  --neu-yes-text: #047857;
+  --neu-yes-well-bg: linear-gradient(145deg, #d0e7dc, #e9f5ef);
+  --neu-yes-cell-bg: linear-gradient(145deg, #dff0e8, #cbe2d7);
+  --neu-yes-cell-hover: linear-gradient(145deg, #e7f5ee, #d2e8dd);
+  --neu-yes-cell-shadow:
+    3px 3px 7px rgba(88, 146, 120, 0.32),
+    -3px -3px 7px rgba(250, 255, 252, 0.9),
+    inset 1px 1px 0 rgba(255, 255, 255, 0.6);
+  --neu-yes-badge-bg: linear-gradient(145deg, #18c58b, #059669);
+  --neu-yes-badge-shadow:
+    3px 3px 8px rgba(5, 130, 92, 0.38),
+    -2px -2px 6px rgba(255, 255, 255, 0.72),
+    inset 1px 1px 1px rgba(255, 255, 255, 0.42);
+
+  /* Semantic Rose (Full / Error / Danger) */
+  --neu-no-text: #be123c;
+  --neu-no-well-bg: linear-gradient(145deg, #e8d0d6, #f7eaee);
+  --neu-no-cell-bg: linear-gradient(145deg, #f3e2e6, #e5cbd1);
+  --neu-no-cell-hover: linear-gradient(145deg, #f7eaed, #ebd3d9);
+  --neu-no-cell-shadow:
+    3px 3px 7px rgba(164, 98, 114, 0.3),
+    -3px -3px 7px rgba(255, 248, 250, 0.9),
+    inset 1px 1px 0 rgba(255, 255, 255, 0.6);
+  --neu-no-badge-bg: linear-gradient(145deg, #f55b76, #d91c42);
+  --neu-no-badge-shadow:
+    3px 3px 8px rgba(190, 24, 60, 0.36),
+    -2px -2px 6px rgba(255, 255, 255, 0.72),
+    inset 1px 1px 1px rgba(255, 255, 255, 0.4);
+
+  /* Semantic Amber (Scheduled / Locked / Announced) */
+  --neu-amber-text: #92400e;
+  --neu-amber-well-bg: linear-gradient(145deg, #eadfc8, #f8f2e4);
+  --neu-amber-cell-hover: linear-gradient(145deg, #f5ebd4, #e9d9b8);
+  --neu-amber-cell-shadow:
+    3px 3px 7px rgba(168, 132, 68, 0.28),
+    -3px -3px 7px rgba(255, 252, 244, 0.9),
+    inset 1px 1px 0 rgba(255, 255, 255, 0.65);
+  --neu-amber-badge-bg: linear-gradient(145deg, #fbbf24, #d97706);
+  --neu-amber-badge-shadow:
+    4px 4px 10px rgba(180, 120, 32, 0.35),
+    -2px -2px 6px rgba(255, 255, 255, 0.8),
+    inset 1px 1px 1px rgba(255, 255, 255, 0.45);
+  --neu-amber-fg: #1f2735;
+
+  /* Focus & Backdrop */
+  --neu-focus-ring: #334155;
+  --neu-backdrop: rgba(31, 39, 53, 0.36);
+  --neu-danger-text: #be123c;
+  --neu-danger-hover-bg: linear-gradient(145deg, #f6e4e8, #e9cfd5);
+  --neu-row-hover: rgba(255, 255, 255, 0.38);
+
+  /* Flip clock (Light mode soft matte slate) */
+  --flip-shadow: 0 10px 20px -6px rgba(114, 128, 150, 0.55), -4px -4px 10px rgba(255, 255, 255, 0.85), 0 0 0 1px rgba(255, 255, 255, 0.6);
+  --flip-top-bg: linear-gradient(180deg, #f3f6fa 0%, #e1e6ee 100%);
+  --flip-bottom-bg: linear-gradient(180deg, #d7dde6 0%, #e7ecf3 100%);
+  --flip-top-border: rgba(154, 168, 190, 0.5);
+  --flip-bottom-border: rgba(255, 255, 255, 0.72);
+  --flip-text: #1f2735;
+  --flip-hinge: #94a3b8;
+  --flip-colon: #66758c;
+
+  /* Avatar ring */
+  --neu-avatar-ring: rgba(225, 29, 72, 0.32);
+}
+
+html.dark {
+  color-scheme: dark;
+
+  --neu-bg: #262a30;
+  --neu-bg-flat: #262a30;
+  --neu-surface: linear-gradient(145deg, #2d323a, #21252b);
+  --neu-surface-soft: linear-gradient(145deg, #2a2f36, #22262c);
+  --neu-surface-hover: linear-gradient(145deg, #333942, #262a31);
+  --neu-surface-inset: linear-gradient(145deg, #1d2025, #2b3038);
+  --neu-surface-inset-soft: #202429;
+
+  --neu-shadow-dark: rgba(13, 15, 19, 0.76);
+  --neu-shadow-dark-strong: rgba(9, 10, 14, 0.88);
+  --neu-shadow-light: rgba(63, 70, 82, 0.46);
+  --neu-shadow-light-soft: rgba(63, 70, 82, 0.3);
+
+  --neu-bevel-top: rgba(255, 255, 255, 0.065);
+  --neu-bevel-bottom: rgba(0, 0, 0, 0.32);
+  --neu-border-rim: rgba(255, 255, 255, 0.05);
+
+  --neu-divider-dark: rgba(10, 12, 16, 0.72);
+  --neu-divider-light: rgba(255, 255, 255, 0.06);
+
+  --neu-text-primary: #e6ebf3;
+  --neu-text-secondary: #a1adbf;
+  --neu-text-muted: #7f8ca0;
+
+  --neu-raised-lg:
+    10px 10px 24px var(--neu-shadow-dark),
+    -8px -8px 20px var(--neu-shadow-light),
+    inset 1px 1px 1px var(--neu-bevel-top);
+
+  --neu-raised-md:
+    6px 6px 14px var(--neu-shadow-dark),
+    -5px -5px 12px var(--neu-shadow-light),
+    inset 1px 1px 0 var(--neu-bevel-top);
+
+  --neu-raised-sm:
+    4px 4px 9px var(--neu-shadow-dark),
+    -3px -3px 8px var(--neu-shadow-light),
+    inset 1px 1px 0 var(--neu-bevel-top);
+
+  --neu-raised-xs:
+    2.5px 2.5px 5px var(--neu-shadow-dark),
+    -2px -2px 5px var(--neu-shadow-light),
+    inset 0.5px 0.5px 0 var(--neu-bevel-top);
+
+  --neu-inset-md:
+    inset 5px 5px 11px var(--neu-shadow-dark),
+    inset -4px -4px 9px var(--neu-shadow-light);
+
+  --neu-inset-sm:
+    inset 3px 3px 7px var(--neu-shadow-dark),
+    inset -2.5px -2.5px 6px var(--neu-shadow-light);
+
+  --neu-inset-xs:
+    inset 2px 2px 4px var(--neu-shadow-dark),
+    inset -1.5px -1.5px 4px var(--neu-shadow-light);
+
+  --neu-topbar-shadow:
+    0 6px 18px rgba(10, 12, 16, 0.46),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.045);
+
+  --neu-footer-shadow:
+    0 -6px 18px rgba(10, 12, 16, 0.38),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05);
+
+  /* Primary molded crimson accent */
+  --neu-primary-bg: linear-gradient(145deg, #f44363, #be123c);
+  --neu-primary-hover: linear-gradient(145deg, #fb5d7a, #d81945);
+  --neu-primary-fg: #ffffff;
+  --neu-primary-shadow:
+    4px 4px 12px rgba(10, 12, 16, 0.68),
+    -2.5px -2.5px 7px rgba(244, 63, 94, 0.2),
+    inset 1px 1px 1px rgba(255, 255, 255, 0.28);
+  --neu-primary-shadow-pressed:
+    inset 3px 3px 6px rgba(90, 8, 26, 0.72),
+    inset -2px -2px 5px rgba(251, 113, 133, 0.25);
+
+  /* Cool brushed silver accent */
+  --neu-accent-bg: linear-gradient(145deg, #f0f4f9, #cbd4e1);
+  --neu-accent-bg-hover: linear-gradient(145deg, #ffffff, #d7e0ec);
+  --neu-accent-fg: #181e28;
+  --neu-accent-shadow:
+    4px 4px 10px rgba(10, 12, 16, 0.65),
+    -3px -3px 8px rgba(72, 80, 94, 0.42),
+    inset 1px 1px 1px rgba(255, 255, 255, 0.65);
+  --neu-accent-shadow-pressed:
+    inset 3px 3px 6px rgba(120, 134, 155, 0.55),
+    inset -2px -2px 5px rgba(255, 255, 255, 0.8);
+
+  /* Semantic Emerald */
+  --neu-yes-text: #4ade9a;
+  --neu-yes-well-bg: linear-gradient(145deg, #1b2a24, #283c34);
+  --neu-yes-cell-bg: linear-gradient(145deg, #243931, #1a2a24);
+  --neu-yes-cell-hover: linear-gradient(145deg, #294138, #1e312a);
+  --neu-yes-cell-shadow:
+    3px 3px 7px rgba(8, 13, 11, 0.72),
+    -2.5px -2.5px 6px rgba(48, 96, 77, 0.34),
+    inset 1px 1px 0 rgba(110, 231, 183, 0.12);
+  --neu-yes-badge-bg: linear-gradient(145deg, #17c48b, #04865d);
+  --neu-yes-badge-shadow:
+    3px 3px 8px rgba(4, 12, 9, 0.58),
+    -1.5px -1.5px 5px rgba(52, 211, 153, 0.2),
+    inset 1px 1px 1px rgba(255, 255, 255, 0.32);
+
+  /* Semantic Rose */
+  --neu-no-text: #fb7185;
+  --neu-no-well-bg: linear-gradient(145deg, #2b1a20, #3c262d);
+  --neu-no-cell-bg: linear-gradient(145deg, #3b242b, #2b1a1f);
+  --neu-no-cell-hover: linear-gradient(145deg, #432a32, #321f25);
+  --neu-no-cell-shadow:
+    3px 3px 7px rgba(15, 7, 10, 0.72),
+    -2.5px -2.5px 6px rgba(112, 48, 65, 0.32),
+    inset 1px 1px 0 rgba(251, 113, 133, 0.12);
+  --neu-no-badge-bg: linear-gradient(145deg, #f45b76, #c9193c);
+  --neu-no-badge-shadow:
+    3px 3px 8px rgba(14, 5, 8, 0.58),
+    -1.5px -1.5px 5px rgba(251, 113, 133, 0.2),
+    inset 1px 1px 1px rgba(255, 255, 255, 0.28);
+
+  /* Semantic Amber */
+  --neu-amber-text: #fbbf24;
+  --neu-amber-well-bg: linear-gradient(145deg, #2d2619, #3d3321);
+  --neu-amber-cell-hover: linear-gradient(145deg, #413622, #31291a);
+  --neu-amber-cell-shadow:
+    3px 3px 7px rgba(12, 10, 6, 0.72),
+    -2.5px -2.5px 6px rgba(112, 88, 42, 0.28),
+    inset 1px 1px 0 rgba(251, 191, 36, 0.12);
+  --neu-amber-badge-bg: linear-gradient(145deg, #fbbf24, #d97706);
+  --neu-amber-badge-shadow:
+    4px 4px 10px rgba(10, 12, 16, 0.68),
+    -2px -2px 6px rgba(251, 191, 36, 0.16),
+    inset 1px 1px 1px rgba(255, 255, 255, 0.35);
+  --neu-amber-fg: #181e28;
+
+  /* Focus & Backdrop */
+  --neu-focus-ring: #cbd5e1;
+  --neu-backdrop: rgba(10, 12, 16, 0.64);
+  --neu-danger-text: #fb7185;
+  --neu-danger-hover-bg: linear-gradient(145deg, #3e252c, #2f1b21);
+  --neu-row-hover: rgba(255, 255, 255, 0.03);
+
+  /* Flip clock (Dark mode high-contrast slate matching flipclock) */
+  --flip-shadow: 0 16px 32px -6px rgba(0, 0, 0, 0.72), -3px -3px 8px rgba(63, 70, 82, 0.36), 0 0 0 1px rgba(255, 255, 255, 0.08);
+  --flip-top-bg: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+  --flip-bottom-bg: linear-gradient(180deg, #0f172a 0%, #020617 100%);
+  --flip-top-border: rgba(0, 0, 0, 0.9);
+  --flip-bottom-border: rgba(255, 255, 255, 0.08);
+  --flip-text: #ffffff;
+  --flip-hinge: #64748b;
+  --flip-colon: #94a3b8;
+
+  /* Avatar ring */
+  --neu-avatar-ring: rgba(244, 63, 94, 0.55);
+}
+
+/* ==========================================================================
+   BASE LAYER
+   ========================================================================== */
+
+@layer base {
+  html {
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    background-color: var(--neu-bg);
+    color: var(--neu-text-primary);
   }
 
   body {
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    background-color: #09090b;
-    color: #f4f4f5;
-  }
-
-  html:not(.dark) body {
-    background-color: #e4e7ec;
-    color: #18181b;
+    background-color: var(--neu-bg);
+    color: var(--neu-text-primary);
+    transition: background-color 220ms ease, color 220ms ease;
   }
 
   code, pre, .font-mono {
@@ -31,47 +350,554 @@
 
   * {
     scrollbar-width: thin;
-    scrollbar-color: #27272a #09090b;
-  }
-
-  html:not(.dark) * {
-    scrollbar-color: #b8bec9 #e4e7ec;
+    scrollbar-color: rgba(130, 144, 166, 0.4) transparent;
   }
 
   *::-webkit-scrollbar {
-    width: 6px;
-    height: 6px;
+    width: 7px;
+    height: 7px;
   }
 
   *::-webkit-scrollbar-track {
-    background: #09090b;
-  }
-
-  html:not(.dark) *::-webkit-scrollbar-track {
-    background: #e4e7ec;
+    background: transparent;
   }
 
   *::-webkit-scrollbar-thumb {
-    background-color: #27272a;
+    background-color: rgba(130, 144, 166, 0.35);
     border-radius: 9999px;
   }
 
-  html:not(.dark) *::-webkit-scrollbar-thumb {
-    background-color: #b8bec9;
+  *::-webkit-scrollbar-thumb:hover {
+    background-color: rgba(225, 29, 72, 0.65);
   }
 
-  *::-webkit-scrollbar-thumb:hover {
-    background-color: #e11d48;
+  button,
+  [role="button"] {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
   }
 }
 
+/* ==========================================================================
+   NEUMORPHIC TEXT UTILITIES
+   ========================================================================== */
+
+.neu-body {
+  background-color: var(--neu-bg);
+  color: var(--neu-text-primary);
+  transition: background-color 220ms ease, color 220ms ease;
+}
+
+.neu-text-primary { color: var(--neu-text-primary); }
+.neu-text-secondary { color: var(--neu-text-secondary); }
+.neu-text-muted { color: var(--neu-text-muted); }
+.neu-text-yes { color: var(--neu-yes-text); }
+.neu-text-no { color: var(--neu-no-text); }
+.neu-text-amber { color: var(--neu-amber-text); }
+
+/* ==========================================================================
+   STRUCTURAL SURFACES (EMBOSSED / DEBOSSED)
+   ========================================================================== */
+
+.neu-header {
+  background: var(--neu-bg);
+  box-shadow: var(--neu-topbar-shadow);
+  transition: background 220ms ease, box-shadow 220ms ease;
+}
+
+.neu-footer {
+  background: var(--neu-bg);
+  box-shadow: var(--neu-footer-shadow);
+  transition: background 220ms ease, box-shadow 220ms ease;
+}
+
+.neu-card {
+  background: var(--neu-surface);
+  box-shadow: var(--neu-raised-lg);
+  border: 1px solid var(--neu-border-rim);
+  transition: background 220ms ease, box-shadow 220ms ease, border-color 220ms ease;
+}
+
+.neu-card-md {
+  background: var(--neu-surface);
+  box-shadow: var(--neu-raised-md);
+  border: 1px solid var(--neu-border-rim);
+  transition: background 220ms ease, box-shadow 220ms ease, border-color 220ms ease;
+}
+
+.neu-card-sm {
+  background: var(--neu-surface);
+  box-shadow: var(--neu-raised-sm);
+  border: 1px solid var(--neu-border-rim);
+  transition: background 220ms ease, box-shadow 220ms ease;
+}
+
+.neu-card-link {
+  background: var(--neu-surface);
+  box-shadow: var(--neu-raised-sm);
+  border: 1px solid var(--neu-border-rim);
+  transition: background 150ms ease, box-shadow 150ms ease, transform 120ms ease;
+}
+
+.neu-card-link:hover {
+  background: var(--neu-surface-hover);
+  box-shadow: var(--neu-raised-md);
+  transform: translateY(-1px);
+}
+
+.neu-card-link:active {
+  background: var(--neu-surface-inset);
+  box-shadow: var(--neu-inset-sm);
+  transform: translateY(0.5px);
+}
+
+.neu-modal {
+  background: var(--neu-surface);
+  box-shadow:
+    0 24px 56px rgba(18, 25, 38, 0.28),
+    0 6px 18px rgba(18, 25, 38, 0.14),
+    inset 1px 1px 1px rgba(255, 255, 255, 0.8),
+    inset -1px -1px 2px rgba(154, 170, 193, 0.3);
+  border: 1px solid var(--neu-border-rim);
+}
+
+html.dark .neu-modal {
+  box-shadow:
+    0 26px 64px rgba(0, 0, 0, 0.62),
+    0 8px 20px rgba(0, 0, 0, 0.36),
+    inset 1px 1px 0 rgba(255, 255, 255, 0.08),
+    inset -1px -1px 2px rgba(0, 0, 0, 0.35);
+}
+
+.neu-backdrop {
+  background-color: var(--neu-backdrop);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+}
+
+/* Debossed / Pressed wells */
+.neu-inset {
+  background: var(--neu-surface-inset);
+  box-shadow: var(--neu-inset-md);
+  border: 1px solid transparent;
+}
+
+.neu-inset-sm {
+  background: var(--neu-surface-inset);
+  box-shadow: var(--neu-inset-sm);
+  border: 1px solid transparent;
+}
+
+.neu-inset-xs {
+  background: var(--neu-surface-inset-soft);
+  box-shadow: var(--neu-inset-xs);
+  border: 1px solid transparent;
+}
+
+.neu-inset-yes {
+  background: var(--neu-yes-well-bg);
+  box-shadow: var(--neu-inset-sm);
+  border: 1px solid rgba(16, 185, 129, 0.18);
+}
+
+.neu-inset-no {
+  background: var(--neu-no-well-bg);
+  box-shadow: var(--neu-inset-sm);
+  border: 1px solid rgba(244, 63, 94, 0.2);
+}
+
+.neu-inset-amber {
+  background: var(--neu-amber-well-bg);
+  box-shadow: var(--neu-inset-sm);
+  border: 1px solid rgba(245, 158, 11, 0.22);
+}
+
+/* Engraved horizontal groove dividers */
+.neu-divider-b {
+  border-bottom: 1px solid var(--neu-divider-dark);
+  box-shadow: 0 1px 0 var(--neu-divider-light);
+}
+
+.neu-divider-t {
+  border-top: 1px solid var(--neu-divider-dark);
+  box-shadow: 0 -1px 0 var(--neu-divider-light);
+}
+
+.neu-row-divider {
+  border-top: 1px solid var(--neu-divider-dark);
+  box-shadow: inset 0 1px 0 var(--neu-divider-light);
+}
+
+.neu-table-row {
+  border-top: 1px solid var(--neu-divider-dark);
+  box-shadow: inset 0 1px 0 var(--neu-divider-light);
+  transition: background-color 140ms ease;
+}
+
+.neu-table-row:hover {
+  background-color: var(--neu-row-hover);
+}
+
+/* ==========================================================================
+   INTERACTIVE CONTROLS (BUTTONS, BADGES, INPUTS, TOGGLES)
+   ========================================================================== */
+
+.neu-btn {
+  background: var(--neu-surface);
+  color: var(--neu-text-primary);
+  box-shadow: var(--neu-raised-sm);
+  border: 1px solid var(--neu-border-rim);
+  transition: box-shadow 150ms ease, background 150ms ease, transform 100ms ease, color 150ms ease;
+}
+
+.neu-btn:hover:not(:disabled) {
+  background: var(--neu-surface-hover);
+  box-shadow: var(--neu-raised-md);
+}
+
+.neu-btn:active:not(:disabled) {
+  background: var(--neu-surface-inset);
+  box-shadow: var(--neu-inset-sm);
+  transform: translateY(0.5px);
+}
+
+.neu-btn:disabled {
+  opacity: 0.45;
+  pointer-events: none;
+  cursor: not-allowed;
+  box-shadow: var(--neu-inset-xs);
+}
+
+/* Primary crimson molded CTA button */
+.neu-btn-primary {
+  background: var(--neu-primary-bg);
+  color: var(--neu-primary-fg);
+  box-shadow: var(--neu-primary-shadow);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  transition: box-shadow 150ms ease, background 150ms ease, transform 100ms ease, opacity 150ms ease;
+}
+
+.neu-btn-primary:hover:not(:disabled) {
+  background: var(--neu-primary-hover);
+}
+
+.neu-btn-primary:active:not(:disabled) {
+  box-shadow: var(--neu-primary-shadow-pressed);
+  transform: translateY(0.5px);
+}
+
+.neu-btn-primary:disabled {
+  opacity: 0.5;
+  pointer-events: none;
+  cursor: not-allowed;
+}
+
+/* Secondary slate molded CTA button */
+.neu-btn-accent {
+  background: var(--neu-accent-bg);
+  color: var(--neu-accent-fg);
+  box-shadow: var(--neu-accent-shadow);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  transition: box-shadow 150ms ease, background 150ms ease, transform 100ms ease;
+}
+
+.neu-btn-accent:hover:not(:disabled) {
+  background: var(--neu-accent-bg-hover);
+}
+
+.neu-btn-accent:active:not(:disabled) {
+  box-shadow: var(--neu-accent-shadow-pressed);
+  transform: translateY(0.5px);
+}
+
+/* Soft semantic buttons */
+.neu-btn-yes {
+  background: var(--neu-surface);
+  color: var(--neu-yes-text);
+  box-shadow: var(--neu-raised-sm);
+  border: 1px solid var(--neu-border-rim);
+  transition: box-shadow 150ms ease, background 150ms ease, transform 100ms ease;
+}
+
+.neu-btn-yes:hover:not(:disabled) {
+  background: var(--neu-yes-cell-hover);
+  box-shadow: var(--neu-yes-cell-shadow);
+}
+
+.neu-btn-yes:active:not(:disabled) {
+  background: var(--neu-yes-well-bg);
+  box-shadow: var(--neu-inset-sm);
+  transform: translateY(0.5px);
+}
+
+.neu-btn-amber {
+  background: var(--neu-surface);
+  color: var(--neu-amber-text);
+  box-shadow: var(--neu-raised-sm);
+  border: 1px solid var(--neu-border-rim);
+  transition: box-shadow 150ms ease, background 150ms ease, transform 100ms ease;
+}
+
+.neu-btn-amber:hover:not(:disabled) {
+  background: var(--neu-amber-cell-hover);
+  box-shadow: var(--neu-amber-cell-shadow);
+}
+
+.neu-btn-amber:active:not(:disabled) {
+  background: var(--neu-amber-well-bg);
+  box-shadow: var(--neu-inset-sm);
+  transform: translateY(0.5px);
+}
+
+.neu-btn-amber-solid {
+  background: var(--neu-amber-badge-bg);
+  color: var(--neu-amber-fg);
+  box-shadow: var(--neu-amber-badge-shadow);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  transition: box-shadow 150ms ease, filter 150ms ease, transform 100ms ease;
+}
+
+.neu-btn-amber-solid:hover:not(:disabled) {
+  filter: brightness(1.05);
+}
+
+.neu-btn-amber-solid:active:not(:disabled) {
+  box-shadow: inset 3px 3px 6px rgba(120, 62, 10, 0.45), inset -2px -2px 5px rgba(255, 230, 150, 0.3);
+  transform: translateY(0.5px);
+}
+
+.neu-btn-amber-solid:disabled {
+  opacity: 0.45;
+  pointer-events: none;
+  cursor: not-allowed;
+}
+
+.neu-btn-danger {
+  background: var(--neu-surface);
+  color: var(--neu-danger-text);
+  box-shadow: var(--neu-raised-sm);
+  border: 1px solid var(--neu-border-rim);
+  transition: box-shadow 150ms ease, background 150ms ease, transform 100ms ease;
+}
+
+.neu-btn-danger:hover:not(:disabled) {
+  background: var(--neu-danger-hover-bg);
+  box-shadow: var(--neu-raised-md);
+}
+
+.neu-btn-danger:active:not(:disabled) {
+  background: var(--neu-no-well-bg);
+  box-shadow: var(--neu-inset-sm);
+  transform: translateY(0.5px);
+}
+
+.neu-btn:focus-visible,
+.neu-btn-primary:focus-visible,
+.neu-btn-accent:focus-visible,
+.neu-btn-yes:focus-visible,
+.neu-btn-amber:focus-visible,
+.neu-btn-amber-solid:focus-visible,
+.neu-btn-danger:focus-visible,
+.neu-input:focus-visible,
+.neu-icon-btn:focus-visible {
+  outline: 2px solid var(--neu-focus-ring);
+  outline-offset: 2px;
+}
+
+/* Tiny ghost-to-raised icon buttons */
+.neu-icon-btn {
+  background: transparent;
+  color: var(--neu-text-muted);
+  transition: box-shadow 140ms ease, background 140ms ease, color 140ms ease;
+}
+
+.neu-icon-btn:hover {
+  background: var(--neu-surface);
+  box-shadow: var(--neu-raised-xs);
+  color: var(--neu-text-primary);
+}
+
+.neu-icon-btn:active {
+  background: var(--neu-surface-inset);
+  box-shadow: var(--neu-inset-xs);
+}
+
+/* Molded toggle chips (Timing / Entry / Quick Slots) */
+.neu-chip {
+  background: var(--neu-surface);
+  color: var(--neu-text-secondary);
+  box-shadow: var(--neu-raised-xs);
+  border: 1px solid var(--neu-border-rim);
+  transition: box-shadow 140ms ease, background 140ms ease, color 140ms ease;
+}
+
+.neu-chip:hover {
+  background: var(--neu-surface-hover);
+  color: var(--neu-text-primary);
+}
+
+.neu-chip-active-rose {
+  background: var(--neu-no-well-bg);
+  color: var(--neu-no-text);
+  box-shadow: var(--neu-inset-sm);
+  border: 1px solid rgba(244, 63, 94, 0.35);
+}
+
+.neu-chip-active-yes {
+  background: var(--neu-yes-well-bg);
+  color: var(--neu-yes-text);
+  box-shadow: var(--neu-inset-sm);
+  border: 1px solid rgba(16, 185, 129, 0.35);
+}
+
+.neu-chip-active-amber {
+  background: var(--neu-amber-well-bg);
+  color: var(--neu-amber-text);
+  box-shadow: var(--neu-inset-sm);
+  border: 1px solid rgba(245, 158, 11, 0.38);
+}
+
+/* Raised / inset pill badges */
+.neu-badge {
+  background: var(--neu-surface-inset);
+  color: var(--neu-text-secondary);
+  box-shadow: var(--neu-inset-xs);
+  border: 1px solid var(--neu-border-rim);
+}
+
+.neu-badge-yes {
+  background: var(--neu-yes-well-bg);
+  color: var(--neu-yes-text);
+  box-shadow: var(--neu-inset-xs);
+  border: 1px solid rgba(16, 185, 129, 0.22);
+}
+
+.neu-badge-no {
+  background: var(--neu-no-well-bg);
+  color: var(--neu-no-text);
+  box-shadow: var(--neu-inset-xs);
+  border: 1px solid rgba(244, 63, 94, 0.24);
+}
+
+.neu-badge-amber {
+  background: var(--neu-amber-well-bg);
+  color: var(--neu-amber-text);
+  box-shadow: var(--neu-inset-xs);
+  border: 1px solid rgba(245, 158, 11, 0.25);
+}
+
+.neu-badge-raised {
+  background: var(--neu-surface);
+  color: var(--neu-text-secondary);
+  box-shadow: var(--neu-raised-xs);
+  border: 1px solid var(--neu-border-rim);
+}
+
+/* Brand mark */
+.neu-brand-mark {
+  background: var(--neu-primary-bg);
+  color: #ffffff;
+  box-shadow: var(--neu-primary-shadow);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+}
+
+/* Double-bezel avatar well */
+.neu-avatar-frame {
+  background: var(--neu-surface);
+  box-shadow: var(--neu-raised-sm);
+  padding: 3px;
+  border: 1px solid var(--neu-avatar-ring);
+}
+
+.neu-avatar-inner {
+  background: var(--neu-surface-inset);
+  box-shadow: var(--neu-inset-xs);
+}
+
+/* Tactile debossed inputs */
+.neu-input {
+  background: var(--neu-surface-inset);
+  color: var(--neu-text-primary);
+  box-shadow: var(--neu-inset-sm);
+  border: 1px solid transparent;
+  transition: box-shadow 150ms ease, border-color 150ms ease;
+}
+
+.neu-input::placeholder {
+  color: var(--neu-text-muted);
+  opacity: 0.9;
+}
+
+.neu-input:focus {
+  outline: none;
+  border-color: rgba(244, 63, 94, 0.55);
+  box-shadow: var(--neu-inset-md);
+}
+
+.neu-input:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+/* Progress bar troughs & embossed fills */
+.neu-track {
+  background: var(--neu-surface-inset);
+  box-shadow: var(--neu-inset-xs);
+}
+
+.neu-fill-yes {
+  background: linear-gradient(90deg, #10b981, #19cc91);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+.neu-fill-no {
+  background: linear-gradient(90deg, #e11d48, #f45b76);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+
+/* Skeleton shimmer */
+.neu-skeleton {
+  background: var(--neu-surface-inset-soft);
+  box-shadow: var(--neu-inset-sm);
+}
+
+/* Icon wells */
+.neu-icon-well {
+  background: var(--neu-surface);
+  box-shadow: var(--neu-raised-xs);
+  border: 1px solid var(--neu-border-rim);
+}
+
+/* ==========================================================================
+   NEUMORPHIC THEME ROCKER TOGGLE (From Hisaab)
+   ========================================================================== */
+
+.neu-theme-toggle {
+  background: var(--neu-surface-inset);
+  box-shadow: var(--neu-inset-sm);
+  border: 1px solid var(--neu-border-rim);
+  position: relative;
+  transition: box-shadow 180ms ease, background 180ms ease;
+}
+
+.neu-theme-thumb {
+  background: var(--neu-surface);
+  box-shadow: var(--neu-raised-xs);
+  color: var(--neu-text-primary);
+  transition: transform 220ms cubic-bezier(0.34, 1.4, 0.64, 1), background 180ms ease, box-shadow 180ms ease;
+}
+
+html.dark .neu-theme-thumb {
+  transform: translateX(22px);
+}
+
+/* ==========================================================================
+   ANIMATIONS
+   ========================================================================== */
+
 @keyframes badge-breathe {
-  0%, 100% {
-    transform: scale(0.95);
-  }
-  50% {
-    transform: scale(1.06);
-  }
+  0%, 100% { transform: scale(0.96); }
+  50% { transform: scale(1.05); }
 }
 
 .animate-badge-breathe {
@@ -81,7 +907,7 @@
 @keyframes modal-in {
   from {
     opacity: 0;
-    transform: scale(0.97) translateY(4px);
+    transform: scale(0.97) translateY(8px);
   }
   to {
     opacity: 1;
@@ -90,13 +916,22 @@
 }
 
 .animate-modal-in {
-  animation: modal-in 150ms cubic-bezier(0.16, 1, 0.3, 1);
+  animation: modal-in 180ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.animate-fade-in {
+  animation: fade-in 150ms ease-out forwards;
 }
 
 @keyframes slide-in-left {
   from {
     opacity: 0;
-    transform: translate3d(-64px, 0, 0);
+    transform: translate3d(-48px, 0, 0);
   }
   to {
     opacity: 1;
@@ -107,7 +942,7 @@
 @keyframes slide-in-right {
   from {
     opacity: 0;
-    transform: translate3d(64px, 0, 0);
+    transform: translate3d(48px, 0, 0);
   }
   to {
     opacity: 1;
@@ -118,7 +953,7 @@
 @keyframes slide-in-down {
   from {
     opacity: 0;
-    transform: translate3d(0, -32px, 0);
+    transform: translate3d(0, -24px, 0);
   }
   to {
     opacity: 1;
@@ -129,7 +964,7 @@
 @keyframes slide-in-up {
   from {
     opacity: 0;
-    transform: translate3d(0, 40px, 0);
+    transform: translate3d(0, 28px, 0);
   }
   to {
     opacity: 1;
@@ -138,19 +973,19 @@
 }
 
 .animate-slide-left {
-  animation: slide-in-left 800ms cubic-bezier(0.16, 1, 0.3, 1) 80ms both;
+  animation: slide-in-left 700ms cubic-bezier(0.16, 1, 0.3, 1) 60ms both;
 }
 
 .animate-slide-right {
-  animation: slide-in-right 800ms cubic-bezier(0.16, 1, 0.3, 1) 140ms both;
+  animation: slide-in-right 700ms cubic-bezier(0.16, 1, 0.3, 1) 120ms both;
 }
 
 .animate-slide-down {
-  animation: slide-in-down 700ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: slide-in-down 600ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .animate-slide-up {
-  animation: slide-in-up 800ms cubic-bezier(0.16, 1, 0.3, 1) 220ms both;
+  animation: slide-in-up 700ms cubic-bezier(0.16, 1, 0.3, 1) 180ms both;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -162,24 +997,25 @@
   }
 }
 
-/* =========================================================
-   3D FLIP COUNTDOWN (Adapted from flipclock + GSAP)
-   ========================================================= */
+/* ==========================================================================
+   3D FLIP COUNTDOWN (Tactile Neumorphic + flipclock GSAP)
+   ========================================================================== */
+
 .drop-flip-figure {
   position: relative;
   width: 28px;
   height: 42px;
-  border-radius: 6px;
+  border-radius: 7px;
   perspective: 350px;
   -webkit-perspective: 350px;
-  box-shadow: 0 16px 32px -6px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(255, 255, 255, 0.1);
+  box-shadow: var(--flip-shadow);
 }
 
 @media (min-width: 420px) {
   .drop-flip-figure {
     width: 34px;
     height: 48px;
-    border-radius: 7px;
+    border-radius: 8px;
   }
 }
 
@@ -206,7 +1042,7 @@
   font-weight: 800;
   line-height: 42px;
   text-align: center;
-  color: #ffffff;
+  color: var(--flip-text);
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
 }
@@ -234,8 +1070,8 @@
 .drop-flip-figure .top {
   top: 0;
   z-index: 3;
-  background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
-  border-bottom: 2px solid rgba(0, 0, 0, 0.9);
+  background: var(--flip-top-bg);
+  border-bottom: 2px solid var(--flip-top-border);
   transform-origin: 50% 100%;
   -webkit-transform-origin: 50% 100%;
   border-top-left-radius: 8px;
@@ -246,8 +1082,8 @@
 .drop-flip-figure .bottom {
   bottom: 0;
   z-index: 1;
-  background: linear-gradient(180deg, #0f172a 0%, #020617 100%);
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--flip-bottom-bg);
+  border-top: 1px solid var(--flip-bottom-border);
   border-bottom-left-radius: 8px;
   border-bottom-right-radius: 8px;
 }
@@ -263,8 +1099,8 @@
 .drop-flip-figure .bottom-back {
   top: 0;
   z-index: 2;
-  background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
-  border-bottom: 2px solid rgba(0, 0, 0, 0.9);
+  background: var(--flip-top-bg);
+  border-bottom: 2px solid var(--flip-top-border);
   border-top-left-radius: 8px;
   border-top-right-radius: 8px;
 }
@@ -280,8 +1116,8 @@
 .drop-flip-figure .top-back {
   bottom: 0;
   z-index: 4;
-  background: linear-gradient(180deg, #0f172a 0%, #020617 100%);
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--flip-bottom-bg);
+  border-top: 1px solid var(--flip-bottom-border);
   transform-origin: 50% 0%;
   -webkit-transform-origin: 50% 0%;
   transform: perspective(350px) rotateX(180deg);
@@ -306,276 +1142,12 @@
   height: 6px;
   z-index: 10;
   border-radius: 2px;
-  background-color: #64748b;
+  background-color: var(--flip-hinge);
 }
 
-.drop-flip-figure::before {
-  left: -1px;
-}
+.drop-flip-figure::before { left: -1px; }
+.drop-flip-figure::after { right: -1px; }
 
-.drop-flip-figure::after {
-  right: -1px;
-}
-
-/* =========================================================
-   LIGHT MODE THEME OVERRIDES (Soft Eye-Friendly Slate)
-   ========================================================= */
-html:not(.dark) .bg-\[\#09090b\],
-html:not(.dark) .bg-\[\#09090b\]\/90 {
-  background-color: rgba(235, 238, 243, 0.92);
-}
-
-html:not(.dark) .bg-\[\#111113\],
-html:not(.dark) .bg-\[\#0d0d10\],
-html:not(.dark) .bg-\[\#0d0d10\]\/90 {
-  background-color: rgba(242, 244, 247, 0.95);
-  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
-}
-
-html:not(.dark) .bg-zinc-950,
-html:not(.dark) .bg-zinc-950\/60,
-html:not(.dark) .bg-zinc-950\/70,
-html:not(.dark) .bg-zinc-950\/80,
-html:not(.dark) .bg-zinc-950\/90,
-html:not(.dark) .bg-zinc-950\/50 {
-  background-color: #e6e9ef;
-}
-
-html:not(.dark) .bg-zinc-900,
-html:not(.dark) .bg-zinc-900\/80,
-html:not(.dark) .bg-zinc-900\/70,
-html:not(.dark) .bg-zinc-900\/60 {
-  background-color: #e6e9ef;
-}
-
-html:not(.dark) .border-zinc-800,
-html:not(.dark) .border-zinc-800\/90,
-html:not(.dark) .border-zinc-800\/80,
-html:not(.dark) .border-zinc-800\/70,
-html:not(.dark) .border-zinc-800\/60 {
-  border-color: #d1d5de;
-}
-
-html:not(.dark) .divide-zinc-800\/60 > :not(:last-child),
-html:not(.dark) .divide-zinc-800\/70 > :not(:last-child) {
-  border-color: #d1d5de;
-}
-
-html:not(.dark) .text-zinc-100,
-html:not(.dark) .text-zinc-200 {
-  color: #18181b;
-}
-
-html:not(.dark) .text-zinc-300 {
-  color: #3f3f46;
-}
-
-html:not(.dark) .text-zinc-400,
-html:not(.dark) .text-zinc-500 {
-  color: #52525b;
-}
-
-html:not(.dark) .text-emerald-400,
-html:not(.dark) .text-emerald-300,
-html:not(.dark) .text-emerald-200 {
-  color: #065f46;
-}
-
-html:not(.dark) .text-amber-400,
-html:not(.dark) .text-amber-300,
-html:not(.dark) .text-amber-300\/80,
-html:not(.dark) .text-amber-200 {
-  color: #92400e;
-}
-
-html:not(.dark) .bg-amber-500\/5 {
-  background-color: rgba(217, 119, 6, 0.08);
-}
-
-html:not(.dark) .text-rose-400,
-html:not(.dark) .text-rose-300,
-html:not(.dark) .text-rose-200 {
-  color: #9f1239;
-}
-
-html:not(.dark) .bg-rose-600,
-html:not(.dark) .bg-rose-600 * {
-  color: #ffffff;
-}
-
-html:not(.dark) .bg-amber-500,
-html:not(.dark) .bg-amber-500 * {
-  color: #09090b;
-}
-
-html:not(.dark) .hover\:bg-zinc-900:hover,
-html:not(.dark) .hover\:bg-zinc-800:hover,
-html:not(.dark) .hover\:bg-zinc-900\/80:hover,
-html:not(.dark) .hover\:bg-zinc-900\/50:hover,
-html:not(.dark) .hover\:bg-zinc-900\/40:hover {
-  background-color: #dadde6;
-}
-
-html:not(.dark) .hover\:text-white:hover,
-html:not(.dark) .hover\:text-zinc-100:hover,
-html:not(.dark) .hover\:text-zinc-200:hover {
-  color: #09090b;
-}
-
-html:not(.dark) nav .bg-rose-500\/10 {
-  background-color: rgba(225, 29, 72, 0.12);
-  border-color: rgba(225, 29, 72, 0.35);
-  color: #9f1239;
-}
-
-html:not(.dark) .placeholder\:text-zinc-600::placeholder,
-html:not(.dark) input::placeholder,
-html:not(.dark) textarea::placeholder {
-  color: #52525b;
-  opacity: 1;
-}
-
-html:not(.dark) input:disabled {
-  background-color: #dde1e8;
-  color: #3f3f46;
-  opacity: 0.85;
-}
-
-/* Light Mode 3D Flip Clock (Soft Matte Slate) */
-html:not(.dark) .drop-flip-figure {
-  box-shadow: 0 8px 18px -4px rgba(15, 23, 42, 0.14), 0 0 0 1px rgba(15, 23, 42, 0.12);
-}
-
-html:not(.dark) .drop-flip-figure .top,
-html:not(.dark) .drop-flip-figure .bottom,
-html:not(.dark) .drop-flip-figure .top-back,
-html:not(.dark) .drop-flip-figure .bottom-back {
-  color: #18181b;
-}
-
-html:not(.dark) .drop-flip-figure.is-seconds .top,
-html:not(.dark) .drop-flip-figure.is-seconds .bottom,
-html:not(.dark) .drop-flip-figure.is-seconds .top-back,
-html:not(.dark) .drop-flip-figure.is-seconds .bottom-back {
-  color: #be123c;
-  text-shadow: none;
-}
-
-html:not(.dark) .drop-flip-figure .top,
-html:not(.dark) .drop-flip-figure .bottom-back {
-  background: linear-gradient(180deg, #f1f3f6 0%, #e5e8ee 100%);
-  border-bottom: 1px solid rgba(15, 23, 42, 0.14);
-}
-
-html:not(.dark) .drop-flip-figure .bottom,
-html:not(.dark) .drop-flip-figure .top-back {
-  background: linear-gradient(180deg, #dadde5 0%, #cdd2dc 100%);
-  border-top: 1px solid rgba(255, 255, 255, 0.55);
-}
-
-html:not(.dark) .drop-flip-figure::before,
-html:not(.dark) .drop-flip-figure::after {
-  background-color: #94a3b8;
-}
-
-/* =========================================================
-   NEUMORPHIC DESIGN SYSTEM (3D Embossed Dark & Light Mode)
-   ========================================================= */
-
-/* Raised 3D Embossed Cards & Modals */
-html.dark main section,
-html.dark [role="dialog"] > div.relative {
-  background: linear-gradient(145deg, #181920, #101116);
-  border: 1px solid rgba(255, 255, 255, 0.06);
-  box-shadow:
-    inset 1px 1px 0 rgba(255, 255, 255, 0.08),
-    inset -1px -1px 0 rgba(0, 0, 0, 0.65),
-    -5px -5px 14px rgba(255, 255, 255, 0.04),
-    10px 10px 24px rgba(0, 0, 0, 0.88);
-}
-
-html.dark header {
-  background: linear-gradient(180deg, rgba(22, 23, 29, 0.94), rgba(14, 15, 19, 0.94));
-  box-shadow:
-    inset 0 -1px 0 rgba(0, 0, 0, 0.6),
-    0 8px 24px rgba(0, 0, 0, 0.65);
-}
-
-html:not(.dark) main section {
-  background: linear-gradient(145deg, #edf0f5, #e2e6ed);
-  border-color: rgba(255, 255, 255, 0.65);
-  box-shadow:
-    -6px -6px 14px rgba(255, 255, 255, 0.85),
-    6px 6px 14px rgba(163, 174, 191, 0.45);
-}
-
-html:not(.dark) [role="dialog"] > div.relative {
-  background: linear-gradient(145deg, #f3f5f8, #e6e9ef);
-  border-color: rgba(15, 23, 42, 0.1);
-  box-shadow:
-    0 24px 48px -12px rgba(15, 23, 42, 0.25),
-    0 0 0 1px rgba(15, 23, 42, 0.06);
-}
-
-/* Deeply Recessed (Debossed) Neumorphic Inputs */
-html.dark input:not([type="checkbox"]):not([type="radio"]),
-html.dark textarea {
-  background: linear-gradient(145deg, #0b0c10, #111218);
-  border-color: rgba(255, 255, 255, 0.06);
-  box-shadow:
-    inset 4px 4px 9px rgba(0, 0, 0, 0.88),
-    inset -2px -2px 6px rgba(255, 255, 255, 0.05);
-}
-
-html:not(.dark) input:not([type="checkbox"]):not([type="radio"]),
-html:not(.dark) textarea {
-  background-color: #e4e8ef;
-  border-color: rgba(255, 255, 255, 0.55);
-  box-shadow:
-    inset 3px 3px 6px rgba(163, 174, 191, 0.45),
-    inset -3px -3px 6px rgba(255, 255, 255, 0.85);
-}
-
-/* Tactile 3D Embossed Secondary Buttons */
-html.dark button:not(.bg-rose-600):not(.bg-amber-500):not([aria-label="Close modal"]),
-html.dark header nav {
-  background: linear-gradient(145deg, #1b1c24, #121318);
-  box-shadow:
-    inset 1px 1px 0 rgba(255, 255, 255, 0.09),
-    inset -1px -1px 0 rgba(0, 0, 0, 0.55),
-    -3px -3px 8px rgba(255, 255, 255, 0.035),
-    5px 5px 12px rgba(0, 0, 0, 0.78);
-}
-
-html:not(.dark) button:not(.bg-rose-600):not(.bg-amber-500):not([aria-label="Close modal"]),
-html:not(.dark) header nav {
-  box-shadow:
-    -3px -3px 7px rgba(255, 255, 255, 0.85),
-    3px 3px 7px rgba(163, 174, 191, 0.42);
-}
-
-html.dark button:active:not(:disabled) {
-  box-shadow:
-    inset 3px 3px 7px rgba(0, 0, 0, 0.9),
-    inset -2px -2px 5px rgba(255, 255, 255, 0.04);
-}
-
-html:not(.dark) button:active:not(:disabled) {
-  box-shadow:
-    inset 2px 2px 5px rgba(163, 174, 191, 0.5),
-    inset -2px -2px 5px rgba(255, 255, 255, 0.85);
-}
-
-/* 3D Embossed Primary Crimson CTA */
-.bg-rose-600 {
-  background: linear-gradient(145deg, #f43f5e, #be123c);
-  box-shadow:
-    inset 1px 1px 0 rgba(255, 255, 255, 0.28),
-    inset -1px -1px 0 rgba(0, 0, 0, 0.35),
-    -3px -3px 8px rgba(255, 255, 255, 0.05),
-    6px 6px 16px rgba(190, 18, 60, 0.45);
-}
-
-.bg-rose-600:hover:not(:disabled) {
-  background: linear-gradient(145deg, #fb7185, #e11d48);
+.drop-flip-colon {
+  color: var(--flip-colon);
 }

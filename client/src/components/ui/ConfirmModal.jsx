@@ -14,17 +14,17 @@ export function ConfirmModal({
   return (
     <Modal open={open} onClose={onClose} title={title} maxWidth="max-w-md">
       <div className="space-y-4">
-        <div className="flex items-start gap-3 rounded-md border border-rose-500/30 bg-rose-500/10 p-3.5 text-xs leading-relaxed text-rose-200">
-          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-rose-400" />
+        <div className="neu-inset-no flex items-start gap-3 rounded-lg p-4 text-xs font-medium leading-relaxed neu-text-no">
+          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
           <span>{message}</span>
         </div>
 
-        <div className="flex items-center justify-end gap-2">
+        <div className="flex items-center justify-end gap-2.5">
           <button
             type="button"
             onClick={onClose}
             disabled={loading}
-            className="rounded-md border border-zinc-800 bg-zinc-900 px-3.5 py-2 text-xs font-medium text-zinc-300 transition-colors hover:bg-zinc-800 hover:text-zinc-100 disabled:opacity-50"
+            className="neu-btn rounded-md px-4 py-2 text-xs font-semibold neu-text-secondary"
           >
             {cancelText}
           </button>
@@ -32,7 +32,7 @@ export function ConfirmModal({
             type="button"
             onClick={onConfirm}
             disabled={loading}
-            className="rounded-md bg-rose-600 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-rose-500 active:scale-[0.98] disabled:opacity-50"
+            className="neu-btn-primary rounded-md px-4 py-2 text-xs font-semibold"
           >
             {loading ? 'Deleting...' : confirmText}
           </button>

@@ -18,16 +18,16 @@ export function DropResultsModal({ slot, onClose }) {
       maxWidth="max-w-2xl"
     >
       <div className="space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-zinc-800/80 bg-zinc-950/60 px-3.5 py-2.5 text-xs">
+        <div className="neu-inset-sm flex flex-wrap items-center justify-between gap-2 rounded-md px-3.5 py-2.5 text-xs">
           <div className="flex items-center gap-2">
             <StatusBadge status={slot.winnersAnnounced ? 'announced' : slot.status} />
             {slot.winnersAnnounced && slot.announcedAt && (
-              <span className="font-mono text-[11px] text-amber-400">
+              <span className="font-mono text-[11px] font-medium neu-text-amber">
                 Announced at {formatTimestampWithSeconds(slot.announcedAt)}
               </span>
             )}
           </div>
-          <span className="font-mono text-[11px] text-zinc-400">
+          <span className="font-mono text-[11px] neu-text-secondary">
             {entries.length} {entries.length === 1 ? 'winner' : 'winners'}
           </span>
         </div>
@@ -39,9 +39,9 @@ export function DropResultsModal({ slot, onClose }) {
             description="This drop ended without any registered entries."
           />
         ) : (
-          <div className="overflow-x-auto rounded-md border border-zinc-800">
+          <div className="neu-inset-xs overflow-x-auto rounded-lg">
             <table className="w-full text-left text-xs">
-              <thead className="border-b border-zinc-800/80 bg-zinc-950/70 text-[11px] font-medium uppercase tracking-wider text-zinc-400">
+              <thead className="text-[11px] font-semibold uppercase tracking-wider neu-text-muted">
                 <tr>
                   <th className="px-4 py-2.5 w-16">#</th>
                   <th className="px-4 py-2.5">Viewer Name</th>
@@ -49,17 +49,17 @@ export function DropResultsModal({ slot, onClose }) {
                   <th className="px-4 py-2.5 text-right">Time (HH:MM:SS)</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-zinc-800/60">
+              <tbody>
                 {entries.map((entry) => (
-                  <tr key={entry._id || entry.serialNumber} className="hover:bg-zinc-900/40">
-                    <td className="px-4 py-2.5 font-mono font-semibold tabular-nums text-rose-400">
+                  <tr key={entry._id || entry.serialNumber} className="neu-table-row">
+                    <td className="px-4 py-2.5 font-mono font-semibold tabular-nums neu-text-no">
                       #{entry.serialNumber}
                     </td>
-                    <td className="px-4 py-2.5 font-medium text-zinc-100">{entry.name}</td>
-                    <td className="px-4 py-2.5 font-mono text-zinc-400 hidden sm:table-cell">
-                      {entry.maskedContact || entry.maskedEmail}
+                    <td className="px-4 py-2.5 font-semibold neu-text-primary">{entry.name}</td>
+                    <td className="px-4 py-2.5 font-mono neu-text-secondary hidden sm:table-cell">
+                      {entry.maskedContact || entry.maskedEmail || entry.discordId || '—'}
                     </td>
-                    <td className="px-4 py-2.5 text-right font-mono tabular-nums text-emerald-400">
+                    <td className="px-4 py-2.5 text-right font-mono font-medium tabular-nums neu-text-yes">
                       {formatTimestampWithSeconds(entry.registeredAt)}
                     </td>
                   </tr>

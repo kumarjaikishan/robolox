@@ -87,7 +87,7 @@ function FlipUnit({ label, value, isSeconds = false }) {
         <FlipDigit value={d1} isSeconds={isSeconds} />
         <FlipDigit value={d2} isSeconds={isSeconds} />
       </div>
-      <span className="font-mono text-[9px] font-medium uppercase tracking-wider text-zinc-400 sm:text-[10px] sm:tracking-widest">
+      <span className="font-mono text-[9px] font-semibold uppercase tracking-wider neu-text-muted sm:text-[10px] sm:tracking-widest">
         {label}
       </span>
     </div>
@@ -96,7 +96,7 @@ function FlipUnit({ label, value, isSeconds = false }) {
 
 function ColonDots() {
   return (
-    <div className="flex flex-col gap-1.5 pb-4 text-slate-500 sm:gap-2 sm:pb-5">
+    <div className="drop-flip-colon flex flex-col gap-1.5 pb-4 sm:gap-2 sm:pb-5">
       <span className="h-1 w-1 rounded-full bg-current sm:h-1.5 sm:w-1.5" />
       <span className="h-1 w-1 rounded-full bg-current sm:h-1.5 sm:w-1.5" />
     </div>

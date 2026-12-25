@@ -151,10 +151,10 @@ export default function App() {
 
   return (
     <BrowserRouter>
-      <div className="relative min-h-screen bg-[#09090b] text-zinc-100 flex flex-col overflow-x-hidden">
+      <div className="neu-body relative min-h-screen flex flex-col overflow-x-hidden">
         <GamingCursor />
 
-        {/* Gaming Arena Background (100vh object-fit) + Theme-Aware Overlay */}
+        {/* Subtle Ambient Background Texture blended softly into the matte neumorphic canvas */}
         <div
           aria-hidden="true"
           className="pointer-events-none fixed inset-x-0 top-0 z-0 h-screen overflow-hidden"
@@ -162,8 +162,8 @@ export default function App() {
           <img
             src="/bg.webp"
             alt=""
-            className={`h-screen w-full object-cover object-center ${
-              theme === 'dark' ? 'opacity-75' : 'opacity-20'
+            className={`h-screen w-full object-cover object-center transition-opacity duration-300 ${
+              theme === 'dark' ? 'opacity-[0.07]' : 'opacity-[0.05]'
             }`}
           />
           <div
@@ -171,8 +171,8 @@ export default function App() {
             style={{
               background:
                 theme === 'dark'
-                  ? 'radial-gradient(ellipse 85% 50% at 50% 0%, rgba(225, 29, 72, 0.14), transparent 70%), linear-gradient(180deg, rgba(9, 9, 11, 0.45) 0%, rgba(9, 9, 11, 0.78) 55%, #09090b 100%)'
-                  : 'radial-gradient(ellipse 85% 50% at 50% 0%, rgba(225, 29, 72, 0.08), transparent 70%), linear-gradient(180deg, rgba(228, 231, 236, 0.65) 0%, rgba(228, 231, 236, 0.88) 55%, #e4e7ec 100%)',
+                  ? 'linear-gradient(180deg, rgba(38, 42, 48, 0.72) 0%, rgba(38, 42, 48, 0.92) 60%, #262a30 100%)'
+                  : 'linear-gradient(180deg, rgba(224, 229, 236, 0.72) 0%, rgba(224, 229, 236, 0.92) 60%, #e0e5ec 100%)',
             }}
           />
         </div>
@@ -192,7 +192,7 @@ export default function App() {
             }}
           />
 
-          <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-19 pb-5 sm:px-6">
+          <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-22 pb-8 sm:px-6 sm:pt-24">
             <Suspense fallback={<PageSkeleton />}>
               <Routes>
                 <Route

@@ -390,30 +390,34 @@ export default function AdminPage({ channel = null }) {
   if (!authed) {
     return (
       <div className="mx-auto max-w-md pt-6">
-        <section className="rounded-lg border border-zinc-800 bg-[#111113] p-6">
-          <div className="flex items-center gap-2.5">
+        <section className="neu-card rounded-xl p-6">
+          <div className="flex items-center gap-3">
             {channel?.avatarUrl ? (
-              <img
-                src={channel.avatarUrl}
-                alt={channel.name || 'Doz Playz'}
-                className="h-9 w-9 rounded-full border border-zinc-800 object-cover bg-zinc-900"
-              />
+              <div className="neu-avatar-frame h-11 w-11 shrink-0 rounded-full">
+                <img
+                  src={channel.avatarUrl}
+                  alt={channel.name || 'Doz Playz'}
+                  className="h-full w-full rounded-full object-cover"
+                />
+              </div>
             ) : (
-              <div className="flex h-9 w-9 items-center justify-center rounded-full border border-zinc-800 bg-zinc-900 text-rose-500">
-                <ShieldCheck className="h-5 w-5" />
+              <div className="neu-avatar-frame flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-rose-500">
+                <div className="neu-avatar-inner flex h-full w-full items-center justify-center rounded-full">
+                  <ShieldCheck className="h-5 w-5" />
+                </div>
               </div>
             )}
             <div>
-              <h1 className="text-base font-semibold tracking-tight text-zinc-100">
+              <h1 className="font-display text-base font-bold tracking-tight neu-text-primary">
                 Channel Owner Console
               </h1>
-              <p className="text-xs text-zinc-400">
+              <p className="text-xs neu-text-secondary">
                 Enter your admin secret to manage code drops
               </p>
             </div>
           </div>
 
-          <form onSubmit={handleLogin} className="mt-4 space-y-3">
+          <form onSubmit={handleLogin} className="mt-5 space-y-3.5">
             <div className="relative">
               <input
                 type={showSecret ? 'text' : 'password'}
@@ -421,13 +425,13 @@ export default function AdminPage({ channel = null }) {
                 value={secretInput}
                 onChange={(e) => setSecretInput(e.target.value)}
                 placeholder="Enter admin secret"
-                className="w-full rounded-md border border-zinc-800 bg-zinc-950 py-2 pl-3 pr-10 font-mono text-sm text-zinc-100 placeholder:text-zinc-600 focus:border-rose-500 focus:outline-none focus:ring-1 focus:ring-rose-500"
+                className="neu-input w-full rounded-md py-2.5 pl-3.5 pr-11 font-mono text-sm"
               />
               <button
                 type="button"
                 onClick={() => setShowSecret((prev) => !prev)}
                 aria-label={showSecret ? 'Hide admin secret' : 'Show admin secret'}
-                className="absolute inset-y-0 right-0 flex items-center px-3 text-zinc-400 transition-colors hover:text-zinc-200 focus-visible:outline-none"
+                className="neu-icon-btn absolute inset-y-1.5 right-1.5 flex items-center rounded-lg px-2"
               >
                 {showSecret ? (
                   <EyeOff className="h-4 w-4" />
@@ -436,10 +440,12 @@ export default function AdminPage({ channel = null }) {
                 )}
               </button>
             </div>
-            {authError && <p className="text-xs text-rose-400">{authError}</p>}
+            {authError && (
+              <p className="text-xs font-medium neu-text-no">{authError}</p>
+            )}
             <button
               type="submit"
-              className="w-full rounded-md bg-rose-600 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-rose-500"
+              className="neu-btn-primary w-full rounded-md px-4 py-2.5 text-xs font-semibold"
             >
               Unlock Owner Panel
             </button>
@@ -452,25 +458,25 @@ export default function AdminPage({ channel = null }) {
   return (
     <div className="space-y-5">
       {/* Admin Top Action Bar */}
-      <section className="rounded-lg border border-zinc-800 bg-[#111113] p-4 sm:p-5">
+      <section className="neu-card rounded-xl p-4 sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <span className="text-[11px] font-medium uppercase tracking-wider text-zinc-400">
+            <span className="text-[11px] font-semibold uppercase tracking-wider neu-text-muted">
               Channel Owner Console
             </span>
-            <h1 className="font-display mt-0.5 text-lg font-bold tracking-tight text-zinc-100">
+            <h1 className="font-display mt-0.5 text-lg font-bold tracking-tight neu-text-primary">
               Manage Code Drops
             </h1>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2.5">
             <button
               type="button"
               onClick={() => {
                 setCreateError('');
                 setCreateModalOpen(true);
               }}
-              className="inline-flex items-center gap-1.5 rounded-md bg-rose-600 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-rose-500 active:scale-[0.98]"
+              className="neu-btn-primary inline-flex items-center gap-1.5 rounded-md px-4 py-2 text-xs font-semibold"
             >
               <Plus className="h-3.5 w-3.5" />
               <span>Launch New Drop</span>
@@ -485,7 +491,7 @@ export default function AdminPage({ channel = null }) {
                 setActionMessage(null);
                 setAuthed(false);
               }}
-              className="inline-flex items-center gap-1.5 rounded-md border border-zinc-800 bg-zinc-900 px-3 py-2 text-xs font-medium text-zinc-300 transition-colors hover:border-rose-500/40 hover:bg-rose-500/10 hover:text-rose-300"
+              className="neu-btn-danger inline-flex items-center gap-1.5 rounded-md px-3.5 py-2 text-xs font-semibold"
             >
               <LogOut className="h-3.5 w-3.5" />
               <span>Logout</span>
@@ -495,10 +501,10 @@ export default function AdminPage({ channel = null }) {
 
         {actionMessage && (
           <div
-            className={`mt-3 flex items-center justify-between gap-2 rounded-md border px-3 py-2 text-xs ${
+            className={`mt-3.5 flex items-center justify-between gap-2 rounded-lg px-3.5 py-2.5 text-xs font-medium ${
               actionMessage.type === 'error'
-                ? 'border-rose-500/30 bg-rose-500/10 text-rose-300'
-                : 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300'
+                ? 'neu-inset-no neu-text-no'
+                : 'neu-inset-yes neu-text-yes'
             }`}
           >
             <div className="flex items-center gap-2">
@@ -513,7 +519,7 @@ export default function AdminPage({ channel = null }) {
               type="button"
               onClick={() => setActionMessage(null)}
               aria-label="Dismiss message"
-              className="rounded p-0.5 opacity-70 transition-opacity hover:opacity-100"
+              className="neu-icon-btn rounded-lg p-1"
             >
               <X className="h-3.5 w-3.5" />
             </button>
@@ -531,7 +537,7 @@ export default function AdminPage({ channel = null }) {
       >
         <form onSubmit={handleCreateSlot} className="space-y-3.5">
           <div>
-            <label className="mb-1 block text-xs font-medium text-zinc-400">
+            <label className="mb-1.5 block text-xs font-medium neu-text-secondary">
               Drop Title
             </label>
             <input
@@ -540,12 +546,12 @@ export default function AdminPage({ channel = null }) {
               value={form.title}
               onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))}
               placeholder="e.g. Minecraft Realm Giveaway #4"
-              className="w-full rounded-md border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm text-zinc-100 placeholder:text-zinc-600 focus:border-rose-500 focus:outline-none"
+              className="neu-input w-full rounded-md px-3.5 py-2 text-sm"
             />
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-medium text-zinc-400">
+            <label className="mb-1.5 block text-xs font-medium neu-text-secondary">
               Reward Description
             </label>
             <textarea
@@ -554,13 +560,13 @@ export default function AdminPage({ channel = null }) {
               value={form.reward}
               onChange={(e) => setForm((f) => ({ ...f, reward: e.target.value }))}
               placeholder="e.g. 5x Gift Cards"
-              className="w-full resize-y rounded-md border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm text-zinc-100 placeholder:text-zinc-600 focus:border-rose-500 focus:outline-none"
+              className="neu-input w-full resize-y rounded-md px-3.5 py-2 text-sm"
             />
           </div>
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
-              <label className="mb-1 block text-xs font-medium text-zinc-400">
+              <label className="mb-1.5 block text-xs font-medium neu-text-secondary">
                 Real Secret Code
               </label>
               <input
@@ -569,12 +575,12 @@ export default function AdminPage({ channel = null }) {
                 value={form.secretCode}
                 onChange={(e) => setForm((f) => ({ ...f, secretCode: e.target.value }))}
                 placeholder="DOZ-LIVE-777"
-                className="w-full rounded-md border border-zinc-800 bg-zinc-950 px-3 py-2 font-mono text-sm text-zinc-100 placeholder:text-zinc-600 focus:border-rose-500 focus:outline-none"
+                className="neu-input w-full rounded-md px-3.5 py-2 font-mono text-sm"
               />
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-medium text-zinc-400">
+              <label className="mb-1.5 block text-xs font-medium neu-text-secondary">
                 Slot Limit
               </label>
               <input
@@ -584,22 +590,22 @@ export default function AdminPage({ channel = null }) {
                 required
                 value={form.maxSlots}
                 onChange={(e) => setForm((f) => ({ ...f, maxSlots: e.target.value }))}
-                className="w-full rounded-md border border-zinc-800 bg-zinc-950 px-3 py-2 font-mono text-sm text-zinc-100 focus:border-rose-500 focus:outline-none"
+                className="neu-input w-full rounded-md px-3.5 py-2 font-mono text-sm"
               />
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-1.5">
-            <span className="mr-1 text-xs text-zinc-500">Quick slots:</span>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="mr-1 text-xs neu-text-muted">Quick slots:</span>
             {PRESET_SLOTS.map((count) => (
               <button
                 key={count}
                 type="button"
                 onClick={() => setForm((f) => ({ ...f, maxSlots: count }))}
-                className={`rounded border px-2.5 py-1 font-mono text-xs transition-colors ${
+                className={`rounded-lg px-2.5 py-1 font-mono text-xs font-semibold ${
                   Number(form.maxSlots) === count
-                    ? 'border-rose-500/50 bg-rose-500/10 text-rose-300'
-                    : 'border-zinc-800 bg-zinc-950 text-zinc-400 hover:bg-zinc-900'
+                    ? 'neu-chip-active-rose'
+                    : 'neu-chip'
                 }`}
               >
                 {count}
@@ -609,19 +615,19 @@ export default function AdminPage({ channel = null }) {
 
           {/* Timing Mode */}
           <div>
-            <label className="mb-1.5 block text-xs font-medium text-zinc-400">
+            <label className="mb-1.5 block text-xs font-medium neu-text-secondary">
               Drop Timing
             </label>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-2 gap-2.5">
               <button
                 type="button"
                 onClick={() =>
                   setForm((f) => ({ ...f, timing: 'immediate', startsAt: '' }))
                 }
-                className={`rounded-md border px-3 py-2 text-xs font-medium transition-colors ${
+                className={`rounded-md px-3 py-2 text-xs font-semibold ${
                   form.timing === 'immediate'
-                    ? 'border-rose-500/60 bg-rose-500/10 text-rose-200'
-                    : 'border-zinc-800 bg-zinc-950 text-zinc-400 hover:bg-zinc-900'
+                    ? 'neu-chip-active-rose'
+                    : 'neu-chip'
                 }`}
               >
                 Immediate
@@ -631,10 +637,10 @@ export default function AdminPage({ channel = null }) {
                 onClick={() =>
                   setForm((f) => ({ ...f, timing: 'schedule', isLocked: true }))
                 }
-                className={`rounded-md border px-3 py-2 text-xs font-medium transition-colors ${
+                className={`rounded-md px-3 py-2 text-xs font-semibold ${
                   form.timing === 'schedule'
-                    ? 'border-amber-500/60 bg-amber-500/10 text-amber-200'
-                    : 'border-zinc-800 bg-zinc-950 text-zinc-400 hover:bg-zinc-900'
+                    ? 'neu-chip-active-amber'
+                    : 'neu-chip'
                 }`}
               >
                 Schedule
@@ -644,7 +650,7 @@ export default function AdminPage({ channel = null }) {
 
           {form.timing === 'schedule' ? (
             <div className="space-y-1.5">
-              <label className="block text-xs font-medium text-zinc-400">
+              <label className="block text-xs font-medium neu-text-secondary">
                 Schedule Start Date &amp; Time
               </label>
               <input
@@ -652,25 +658,25 @@ export default function AdminPage({ channel = null }) {
                 required
                 value={form.startsAt}
                 onChange={(e) => setForm((f) => ({ ...f, startsAt: e.target.value }))}
-                className="w-full rounded-md border border-zinc-800 bg-zinc-950 px-3 py-2 font-mono text-sm text-zinc-100 focus:border-rose-500 focus:outline-none"
+                className="neu-input w-full rounded-md px-3.5 py-2 font-mono text-sm"
               />
-              <p className="text-[11px] text-amber-400/90">
+              <p className="text-[11px] font-medium neu-text-amber">
                 Scheduled drops are created locked with a countdown timer until you manually unlock them.
               </p>
             </div>
           ) : (
             <div>
-              <label className="mb-1.5 block text-xs font-medium text-zinc-400">
+              <label className="mb-1.5 block text-xs font-medium neu-text-secondary">
                 Entry Access
               </label>
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-2 gap-2.5">
                 <button
                   type="button"
                   onClick={() => setForm((f) => ({ ...f, isLocked: false }))}
-                  className={`rounded-md border px-3 py-2 text-xs font-medium transition-colors ${
+                  className={`rounded-md px-3 py-2 text-xs font-semibold ${
                     !form.isLocked
-                      ? 'border-emerald-500/60 bg-emerald-500/10 text-emerald-200'
-                      : 'border-zinc-800 bg-zinc-950 text-zinc-400 hover:bg-zinc-900'
+                      ? 'neu-chip-active-yes'
+                      : 'neu-chip'
                   }`}
                 >
                   Open Immediately
@@ -678,10 +684,10 @@ export default function AdminPage({ channel = null }) {
                 <button
                   type="button"
                   onClick={() => setForm((f) => ({ ...f, isLocked: true }))}
-                  className={`rounded-md border px-3 py-2 text-xs font-medium transition-colors ${
+                  className={`rounded-md px-3 py-2 text-xs font-semibold ${
                     form.isLocked
-                      ? 'border-amber-500/60 bg-amber-500/10 text-amber-200'
-                      : 'border-zinc-800 bg-zinc-950 text-zinc-400 hover:bg-zinc-900'
+                      ? 'neu-chip-active-amber'
+                      : 'neu-chip'
                   }`}
                 >
                   Create Locked
@@ -691,24 +697,24 @@ export default function AdminPage({ channel = null }) {
           )}
 
           {createError && (
-            <div className="flex items-center gap-2 rounded-md border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-300">
+            <div className="neu-inset-no flex items-center gap-2 rounded-md px-3 py-2 text-xs font-medium neu-text-no">
               <AlertCircle className="h-4 w-4 shrink-0" />
               <span>{createError}</span>
             </div>
           )}
 
-          <div className="flex items-center justify-end gap-2 pt-2">
+          <div className="flex items-center justify-end gap-2.5 pt-2">
             <button
               type="button"
               onClick={() => setCreateModalOpen(false)}
-              className="rounded-md border border-zinc-800 bg-zinc-900 px-3.5 py-2 text-xs font-medium text-zinc-300 hover:bg-zinc-800"
+              className="neu-btn rounded-md px-3.5 py-2 text-xs font-semibold"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={creating}
-              className="inline-flex items-center gap-1.5 rounded-md bg-rose-600 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-rose-500 disabled:opacity-50"
+              className="neu-btn-primary inline-flex items-center gap-1.5 rounded-md px-4 py-2 text-xs font-semibold"
             >
               <Plus className="h-3.5 w-3.5" />
               <span>{creating ? 'Launching...' : 'Launch Active Slot'}</span>
@@ -718,8 +724,8 @@ export default function AdminPage({ channel = null }) {
       </Modal>
 
       {/* Slots & Live Entries Management */}
-      <div className="space-y-3">
-        <h2 className="text-sm font-semibold tracking-tight text-zinc-200 px-1">
+      <div className="space-y-4">
+        <h2 className="font-display text-sm font-bold tracking-tight neu-text-secondary px-1">
           All Drops &amp; Registered Winners ({slots.length})
         </h2>
 
@@ -750,21 +756,21 @@ export default function AdminPage({ channel = null }) {
             return (
               <section
                 key={slot._id}
-                className="rounded-xl border border-zinc-800 bg-[#111113] overflow-hidden"
+                className="neu-card rounded-xl overflow-hidden"
               >
-                <div className="flex flex-col gap-3.5 border-b border-zinc-800/80 p-4 sm:p-5">
+                <div className="neu-divider-b flex flex-col gap-3.5 p-4 sm:p-5">
                   <div className="flex flex-wrap items-start justify-between gap-2.5">
                     <div className="min-w-0 flex-1">
-                      <h3 className="font-display text-base font-bold tracking-tight text-zinc-100 break-words">
+                      <h3 className="font-display text-base font-bold tracking-tight neu-text-primary break-words">
                         {slot.title}
                       </h3>
-                      <p className="mt-1 text-xs text-zinc-400">
+                      <p className="mt-1 text-xs neu-text-secondary">
                         Code:{' '}
-                        <span className="font-mono font-semibold text-zinc-200">
+                        <span className="font-mono font-semibold neu-text-primary">
                           {slot.secretCode}
                         </span>{' '}
                         • Claimed:{' '}
-                        <span className="font-mono tabular-nums text-zinc-200">
+                        <span className="font-mono font-semibold tabular-nums neu-text-primary">
                           {entries.length} / {slot.maxSlots}
                         </span>
                       </p>
@@ -772,7 +778,7 @@ export default function AdminPage({ channel = null }) {
 
                     <div className="flex shrink-0 flex-wrap items-center gap-1.5">
                       {slot.isActive && (
-                        <span className="rounded border border-rose-500/30 bg-rose-500/10 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider text-rose-300">
+                        <span className="neu-badge-no rounded-full px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider">
                           Active
                         </span>
                       )}
@@ -785,7 +791,7 @@ export default function AdminPage({ channel = null }) {
                       <button
                         type="button"
                         onClick={() => handleToggleStatus(slot)}
-                        className="inline-flex items-center gap-1 rounded-md border border-emerald-500/40 bg-emerald-500/10 px-2.5 py-1.5 text-xs font-medium text-emerald-300 transition-colors hover:bg-emerald-500/20"
+                        className="neu-btn-yes inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold"
                       >
                         <RotateCcw className="h-3.5 w-3.5" />
                         <span>Reopen Drop</span>
@@ -794,10 +800,10 @@ export default function AdminPage({ channel = null }) {
                       <button
                         type="button"
                         onClick={() => handleToggleLock(slot)}
-                        className={`inline-flex items-center gap-1 rounded-md border px-2.5 py-1.5 text-xs font-medium transition-colors ${
+                        className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold ${
                           slot.isLocked
-                            ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20'
-                            : 'border-amber-500/40 bg-amber-500/10 text-amber-300 hover:bg-amber-500/20'
+                            ? 'neu-btn-yes'
+                            : 'neu-btn-amber'
                         }`}
                       >
                         {slot.isLocked ? (
@@ -817,19 +823,19 @@ export default function AdminPage({ channel = null }) {
                     <button
                       type="button"
                       onClick={() => openEditModal(slot)}
-                      className="inline-flex items-center gap-1 rounded-md border border-zinc-800 bg-zinc-900 px-2.5 py-1.5 text-xs text-zinc-200 hover:bg-zinc-800"
+                      className="neu-btn inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold"
                     >
-                      <Pencil className="h-3.5 w-3.5" />
+                      <Pencil className="h-3.5 w-3.5 neu-text-muted" />
                       <span>Edit</span>
                     </button>
 
                     <button
                       type="button"
                       onClick={() => handleCloneSlot(slot)}
-                      className="inline-flex items-center gap-1 rounded-md border border-zinc-800 bg-zinc-900 px-2.5 py-1.5 text-xs text-zinc-200 hover:bg-zinc-800"
+                      className="neu-btn inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold"
                       title="Clone this drop's title, reward, and slot limit"
                     >
-                      <Copy className="h-3.5 w-3.5" />
+                      <Copy className="h-3.5 w-3.5 neu-text-muted" />
                       <span>Clone</span>
                     </button>
 
@@ -837,10 +843,10 @@ export default function AdminPage({ channel = null }) {
                       type="button"
                       onClick={() => handleExportCsv(slot)}
                       disabled={entries.length === 0}
-                      className="inline-flex items-center gap-1 rounded-md border border-zinc-800 bg-zinc-900 px-2.5 py-1.5 text-xs text-zinc-200 hover:bg-zinc-800 disabled:opacity-40 disabled:pointer-events-none"
+                      className="neu-btn inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold"
                       title="Export winners to CSV"
                     >
-                      <Download className="h-3.5 w-3.5" />
+                      <Download className="h-3.5 w-3.5 neu-text-muted" />
                       <span>CSV</span>
                     </button>
 
@@ -848,7 +854,7 @@ export default function AdminPage({ channel = null }) {
                       type="button"
                       onClick={() => handleAnnounce(slot._id)}
                       disabled={entries.length === 0 || slot.winnersAnnounced}
-                      className="inline-flex items-center gap-1.5 rounded-md bg-amber-500 px-3 py-1.5 text-xs font-semibold text-zinc-950 transition-colors hover:bg-amber-400 disabled:opacity-40 disabled:pointer-events-none"
+                      className="neu-btn-amber-solid inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold"
                     >
                       <Trophy className="h-3.5 w-3.5" />
                       <span>
@@ -859,7 +865,7 @@ export default function AdminPage({ channel = null }) {
                     <button
                       type="button"
                       onClick={() => handleToggleActive(slot)}
-                      className="inline-flex items-center gap-1 rounded-md border border-zinc-800 bg-zinc-900 px-2.5 py-1.5 text-xs text-zinc-200 hover:bg-zinc-800"
+                      className="neu-btn inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold"
                       title={
                         slot.isActive
                           ? 'Move to Recent Completed Drops (hide from live section)'
@@ -868,12 +874,12 @@ export default function AdminPage({ channel = null }) {
                     >
                       {slot.isActive ? (
                         <>
-                          <EyeOff className="h-3.5 w-3.5" />
+                          <EyeOff className="h-3.5 w-3.5 neu-text-muted" />
                           <span>Archive</span>
                         </>
                       ) : (
                         <>
-                          <Eye className="h-3.5 w-3.5" />
+                          <Eye className="h-3.5 w-3.5 neu-text-muted" />
                           <span>Show Live</span>
                         </>
                       )}
@@ -882,7 +888,7 @@ export default function AdminPage({ channel = null }) {
                     <button
                       type="button"
                       onClick={() => setDeletingSlot(slot)}
-                      className="inline-flex items-center gap-1 rounded-md border border-zinc-800 bg-zinc-900 px-2.5 py-1.5 text-xs text-rose-400 hover:bg-rose-500/10"
+                      className="neu-btn-danger inline-flex items-center gap-1 rounded-md px-2.5 py-1.5 text-xs font-semibold"
                       title="Delete slot"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
@@ -893,99 +899,99 @@ export default function AdminPage({ channel = null }) {
                 {entries.length > 0 ? (
                   <div className="overflow-x-auto">
                     <table className="w-full text-left text-xs">
-                      <thead className="border-b border-zinc-800/70 bg-zinc-950/60 text-[11px] uppercase tracking-wider text-zinc-400">
+                      <thead className="neu-inset-xs text-[11px] font-semibold uppercase tracking-wider neu-text-muted">
                         <tr>
-                          <th className="px-3 py-2 w-12 sm:px-4 sm:w-16">#</th>
-                          <th className="px-3 py-2 sm:px-4">Name</th>
-                          <th className="px-3 py-2 sm:px-4">Email</th>
-                          <th className="px-3 py-2 sm:px-4">Contact</th>
-                          <th className="px-3 py-2 sm:px-4">Discord ID</th>
-                          <th className="px-3 py-2 text-right whitespace-nowrap sm:px-4">Timestamp (s)</th>
-                          <th className="px-3 py-2 text-right whitespace-nowrap sm:px-4">Action</th>
+                          <th className="px-3 py-2.5 w-12 sm:px-4 sm:w-16">#</th>
+                          <th className="px-3 py-2.5 sm:px-4">Name</th>
+                          <th className="px-3 py-2.5 sm:px-4">Email</th>
+                          <th className="px-3 py-2.5 sm:px-4">Contact</th>
+                          <th className="px-3 py-2.5 sm:px-4">Discord ID</th>
+                          <th className="px-3 py-2.5 text-right whitespace-nowrap sm:px-4">Timestamp (s)</th>
+                          <th className="px-3 py-2.5 text-right whitespace-nowrap sm:px-4">Action</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-zinc-800/60">
+                      <tbody>
                         {entries.map((entry) => (
-                          <tr key={entry._id || entry.serialNumber}>
-                            <td className="px-3 py-2 font-mono font-semibold tabular-nums text-rose-400 sm:px-4">
+                          <tr key={entry._id || entry.serialNumber} className="neu-table-row">
+                            <td className="px-3 py-2.5 font-mono font-semibold tabular-nums neu-text-no sm:px-4">
                               #{entry.serialNumber}
                             </td>
-                            <td className="px-3 py-2 font-medium whitespace-nowrap text-zinc-100 sm:px-4">
+                            <td className="px-3 py-2.5 font-semibold whitespace-nowrap neu-text-primary sm:px-4">
                               {entry.name}
                             </td>
-                            <td className="px-3 py-2 font-mono whitespace-nowrap text-zinc-300 sm:px-4">
+                            <td className="px-3 py-2.5 font-mono whitespace-nowrap neu-text-secondary sm:px-4">
                               {entry.email ? (
                                 <button
                                   type="button"
                                   onClick={() =>
                                     handleCopyText(`${entry._id}-email`, entry.email)
                                   }
-                                  className="inline-flex items-center gap-1.5 hover:text-rose-400"
+                                  className="neu-icon-btn inline-flex items-center gap-1.5 rounded-lg px-1.5 py-0.5"
                                   title="Click to copy email"
                                 >
                                   <span>{entry.email}</span>
                                   {copiedKey === `${entry._id}-email` ? (
-                                    <Check className="h-3 w-3 text-emerald-400" />
+                                    <Check className="h-3 w-3 neu-text-yes" />
                                   ) : (
-                                    <Copy className="h-3 w-3 opacity-50" />
+                                    <Copy className="h-3 w-3 opacity-60" />
                                   )}
                                 </button>
                               ) : (
                                 '—'
                               )}
                             </td>
-                            <td className="px-3 py-2 font-mono whitespace-nowrap text-zinc-300 sm:px-4">
+                            <td className="px-3 py-2.5 font-mono whitespace-nowrap neu-text-secondary sm:px-4">
                               {entry.contact ? (
                                 <button
                                   type="button"
                                   onClick={() =>
                                     handleCopyText(`${entry._id}-contact`, entry.contact)
                                   }
-                                  className="inline-flex items-center gap-1.5 hover:text-rose-400"
+                                  className="neu-icon-btn inline-flex items-center gap-1.5 rounded-lg px-1.5 py-0.5"
                                   title="Click to copy contact"
                                 >
                                   <span>{entry.contact}</span>
                                   {copiedKey === `${entry._id}-contact` ? (
-                                    <Check className="h-3 w-3 text-emerald-400" />
+                                    <Check className="h-3 w-3 neu-text-yes" />
                                   ) : (
-                                    <Copy className="h-3 w-3 opacity-50" />
+                                    <Copy className="h-3 w-3 opacity-60" />
                                   )}
                                 </button>
                               ) : (
                                 '—'
                               )}
                             </td>
-                            <td className="px-3 py-2 font-mono whitespace-nowrap text-zinc-400 sm:px-4">
+                            <td className="px-3 py-2.5 font-mono whitespace-nowrap neu-text-secondary sm:px-4">
                               {entry.discordId ? (
                                 <button
                                   type="button"
                                   onClick={() =>
                                     handleCopyText(`${entry._id}-discord`, entry.discordId)
                                   }
-                                  className="inline-flex items-center gap-1.5 hover:text-rose-400"
+                                  className="neu-icon-btn inline-flex items-center gap-1.5 rounded-lg px-1.5 py-0.5"
                                   title="Click to copy Discord ID"
                                 >
                                   <span>{entry.discordId}</span>
                                   {copiedKey === `${entry._id}-discord` ? (
-                                    <Check className="h-3 w-3 text-emerald-400" />
+                                    <Check className="h-3 w-3 neu-text-yes" />
                                   ) : (
-                                    <Copy className="h-3 w-3 opacity-50" />
+                                    <Copy className="h-3 w-3 opacity-60" />
                                   )}
                                 </button>
                               ) : (
                                 '—'
                               )}
                             </td>
-                            <td className="px-3 py-2 text-right font-mono tabular-nums whitespace-nowrap text-emerald-400 sm:px-4">
+                            <td className="px-3 py-2.5 text-right font-mono font-medium tabular-nums whitespace-nowrap neu-text-yes sm:px-4">
                               {formatTimestampWithSeconds(entry.registeredAt)}
                             </td>
-                            <td className="px-3 py-2 text-right whitespace-nowrap sm:px-4">
+                            <td className="px-3 py-2.5 text-right whitespace-nowrap sm:px-4">
                               <button
                                 type="button"
                                 onClick={() =>
                                   handleDeleteEntry(slot._id, entry._id, entry.name)
                                 }
-                                className="inline-flex items-center justify-center rounded border border-zinc-800 bg-zinc-900 p-1 text-rose-400 transition-colors hover:border-rose-500/40 hover:bg-rose-500/10"
+                                className="neu-btn-danger inline-flex items-center justify-center rounded-lg p-1.5"
                                 title={`Remove ${entry.name}`}
                               >
                                 <Trash2 className="h-3.5 w-3.5" />
@@ -997,7 +1003,7 @@ export default function AdminPage({ channel = null }) {
                     </table>
                   </div>
                 ) : (
-                  <p className="px-4 py-3 text-xs text-zinc-500">
+                  <p className="px-4 py-3.5 text-xs neu-text-muted sm:px-5">
                     No entries registered for this slot yet.
                   </p>
                 )}
@@ -1016,7 +1022,7 @@ export default function AdminPage({ channel = null }) {
       >
         <form onSubmit={handleSaveEdit} className="space-y-3.5">
           <div>
-            <label className="mb-1 block text-xs font-medium text-zinc-400">
+            <label className="mb-1.5 block text-xs font-medium neu-text-secondary">
               Drop Title
             </label>
             <input
@@ -1024,12 +1030,12 @@ export default function AdminPage({ channel = null }) {
               required
               value={editForm.title}
               onChange={(e) => setEditForm((f) => ({ ...f, title: e.target.value }))}
-              className="w-full rounded-md border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm text-zinc-100 focus:border-rose-500 focus:outline-none"
+              className="neu-input w-full rounded-md px-3.5 py-2 text-sm"
             />
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-medium text-zinc-400">
+            <label className="mb-1.5 block text-xs font-medium neu-text-secondary">
               Reward Description
             </label>
             <textarea
@@ -1037,13 +1043,13 @@ export default function AdminPage({ channel = null }) {
               maxLength={500}
               value={editForm.reward}
               onChange={(e) => setEditForm((f) => ({ ...f, reward: e.target.value }))}
-              className="w-full resize-y rounded-md border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm text-zinc-100 focus:border-rose-500 focus:outline-none"
+              className="neu-input w-full resize-y rounded-md px-3.5 py-2 text-sm"
             />
           </div>
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
-              <label className="mb-1 block text-xs font-medium text-zinc-400">
+              <label className="mb-1.5 block text-xs font-medium neu-text-secondary">
                 Real Secret Code
               </label>
               <input
@@ -1053,12 +1059,12 @@ export default function AdminPage({ channel = null }) {
                 onChange={(e) =>
                   setEditForm((f) => ({ ...f, secretCode: e.target.value }))
                 }
-                className="w-full rounded-md border border-zinc-800 bg-zinc-950 px-3 py-2 font-mono text-sm text-zinc-100 focus:border-rose-500 focus:outline-none"
+                className="neu-input w-full rounded-md px-3.5 py-2 font-mono text-sm"
               />
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-medium text-zinc-400">
+              <label className="mb-1.5 block text-xs font-medium neu-text-secondary">
                 Slot Limit
               </label>
               <input
@@ -1068,26 +1074,26 @@ export default function AdminPage({ channel = null }) {
                 required
                 value={editForm.maxSlots}
                 onChange={(e) => setEditForm((f) => ({ ...f, maxSlots: e.target.value }))}
-                className="w-full rounded-md border border-zinc-800 bg-zinc-950 px-3 py-2 font-mono text-sm text-zinc-100 focus:border-rose-500 focus:outline-none"
+                className="neu-input w-full rounded-md px-3.5 py-2 font-mono text-sm"
               />
             </div>
           </div>
 
           {/* Timing Mode */}
           <div>
-            <label className="mb-1.5 block text-xs font-medium text-zinc-400">
+            <label className="mb-1.5 block text-xs font-medium neu-text-secondary">
               Drop Timing
             </label>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-2 gap-2.5">
               <button
                 type="button"
                 onClick={() =>
                   setEditForm((f) => ({ ...f, timing: 'immediate', startsAt: '' }))
                 }
-                className={`rounded-md border px-3 py-2 text-xs font-medium transition-colors ${
+                className={`rounded-md px-3 py-2 text-xs font-semibold ${
                   editForm.timing === 'immediate'
-                    ? 'border-rose-500/60 bg-rose-500/10 text-rose-200'
-                    : 'border-zinc-800 bg-zinc-950 text-zinc-400 hover:bg-zinc-900'
+                    ? 'neu-chip-active-rose'
+                    : 'neu-chip'
                 }`}
               >
                 Immediate
@@ -1097,10 +1103,10 @@ export default function AdminPage({ channel = null }) {
                 onClick={() =>
                   setEditForm((f) => ({ ...f, timing: 'schedule', isLocked: true }))
                 }
-                className={`rounded-md border px-3 py-2 text-xs font-medium transition-colors ${
+                className={`rounded-md px-3 py-2 text-xs font-semibold ${
                   editForm.timing === 'schedule'
-                    ? 'border-amber-500/60 bg-amber-500/10 text-amber-200'
-                    : 'border-zinc-800 bg-zinc-950 text-zinc-400 hover:bg-zinc-900'
+                    ? 'neu-chip-active-amber'
+                    : 'neu-chip'
                 }`}
               >
                 Schedule
@@ -1110,7 +1116,7 @@ export default function AdminPage({ channel = null }) {
 
           {editForm.timing === 'schedule' ? (
             <div className="space-y-1.5">
-              <label className="block text-xs font-medium text-zinc-400">
+              <label className="block text-xs font-medium neu-text-secondary">
                 Schedule Start Date &amp; Time
               </label>
               <input
@@ -1118,25 +1124,25 @@ export default function AdminPage({ channel = null }) {
                 required
                 value={editForm.startsAt}
                 onChange={(e) => setEditForm((f) => ({ ...f, startsAt: e.target.value }))}
-                className="w-full rounded-md border border-zinc-800 bg-zinc-950 px-3 py-2 font-mono text-sm text-zinc-100 focus:border-rose-500 focus:outline-none"
+                className="neu-input w-full rounded-md px-3.5 py-2 font-mono text-sm"
               />
-              <p className="text-[11px] text-amber-400/90">
+              <p className="text-[11px] font-medium neu-text-amber">
                 Scheduled drops stay locked until you manually unlock them.
               </p>
             </div>
           ) : (
             <div>
-              <label className="mb-1.5 block text-xs font-medium text-zinc-400">
+              <label className="mb-1.5 block text-xs font-medium neu-text-secondary">
                 Entry Access
               </label>
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-2 gap-2.5">
                 <button
                   type="button"
                   onClick={() => setEditForm((f) => ({ ...f, isLocked: false }))}
-                  className={`rounded-md border px-3 py-2 text-xs font-medium transition-colors ${
+                  className={`rounded-md px-3 py-2 text-xs font-semibold ${
                     !editForm.isLocked
-                      ? 'border-emerald-500/60 bg-emerald-500/10 text-emerald-200'
-                      : 'border-zinc-800 bg-zinc-950 text-zinc-400 hover:bg-zinc-900'
+                      ? 'neu-chip-active-yes'
+                      : 'neu-chip'
                   }`}
                 >
                   Open Immediately
@@ -1144,10 +1150,10 @@ export default function AdminPage({ channel = null }) {
                 <button
                   type="button"
                   onClick={() => setEditForm((f) => ({ ...f, isLocked: true }))}
-                  className={`rounded-md border px-3 py-2 text-xs font-medium transition-colors ${
+                  className={`rounded-md px-3 py-2 text-xs font-semibold ${
                     editForm.isLocked
-                      ? 'border-amber-500/60 bg-amber-500/10 text-amber-200'
-                      : 'border-zinc-800 bg-zinc-950 text-zinc-400 hover:bg-zinc-900'
+                      ? 'neu-chip-active-amber'
+                      : 'neu-chip'
                   }`}
                 >
                   Locked
@@ -1157,24 +1163,24 @@ export default function AdminPage({ channel = null }) {
           )}
 
           {editError && (
-            <div className="flex items-center gap-2 rounded-md border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-300">
+            <div className="neu-inset-no flex items-center gap-2 rounded-md px-3 py-2 text-xs font-medium neu-text-no">
               <AlertCircle className="h-4 w-4 shrink-0" />
               <span>{editError}</span>
             </div>
           )}
 
-          <div className="flex items-center justify-end gap-2 pt-2">
+          <div className="flex items-center justify-end gap-2.5 pt-2">
             <button
               type="button"
               onClick={() => setEditingSlot(null)}
-              className="rounded-md border border-zinc-800 bg-zinc-900 px-3.5 py-2 text-xs font-medium text-zinc-300 hover:bg-zinc-800"
+              className="neu-btn rounded-md px-3.5 py-2 text-xs font-semibold"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={savingEdit}
-              className="inline-flex items-center gap-1.5 rounded-md bg-rose-600 px-4 py-2 text-xs font-semibold text-white hover:bg-rose-500 disabled:opacity-50"
+              className="neu-btn-primary inline-flex items-center gap-1.5 rounded-md px-4 py-2 text-xs font-semibold"
             >
               <Check className="h-3.5 w-3.5" />
               <span>{savingEdit ? 'Saving...' : 'Save Changes'}</span>

@@ -66,14 +66,14 @@ export function ViewerProfileModal({ open, onClose, profile, onSave, promptMessa
     >
       <form onSubmit={handleSubmit} className="space-y-3.5">
         {promptMessage && (
-          <div className="flex items-center gap-2 rounded-md border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-300">
+          <div className="neu-inset-amber flex items-center gap-2 rounded-md px-3 py-2 text-xs font-medium neu-text-amber">
             <User className="h-4 w-4 shrink-0" />
             <span>{promptMessage}</span>
           </div>
         )}
 
         <div>
-          <label className="mb-1 block text-xs font-medium text-zinc-400">
+          <label className="mb-1.5 block text-xs font-medium neu-text-secondary">
             Full Name / Gamer Tag
           </label>
           <input
@@ -82,30 +82,30 @@ export function ViewerProfileModal({ open, onClose, profile, onSave, promptMessa
             value={form.name}
             onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
             placeholder="e.g. Aarav Gaming"
-            className="w-full rounded-md border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm text-zinc-100 placeholder:text-zinc-600 focus:border-rose-500 focus:outline-none focus:ring-1 focus:ring-rose-500"
+            className="neu-input w-full rounded-md px-3.5 py-2 text-sm"
           />
         </div>
 
         <div>
-          <label className="mb-1 block text-xs font-medium text-zinc-400">
-            Email Address <span className="text-zinc-500">(Optional)</span>
+          <label className="mb-1.5 block text-xs font-medium neu-text-secondary">
+            Email Address <span className="neu-text-muted">(Optional)</span>
           </label>
           <input
             type="email"
             value={form.email}
             onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))}
             placeholder="you@example.com"
-            className="w-full rounded-md border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm text-zinc-100 placeholder:text-zinc-600 focus:border-rose-500 focus:outline-none focus:ring-1 focus:ring-rose-500"
+            className="neu-input w-full rounded-md px-3.5 py-2 text-sm"
           />
         </div>
 
         <div>
-          <div className="mb-1 flex items-center justify-between">
-            <label className="block text-xs font-medium text-zinc-400">
-              Contact Number <span className="text-zinc-500">(Optional)</span>
+          <div className="mb-1.5 flex items-center justify-between">
+            <label className="block text-xs font-medium neu-text-secondary">
+              Contact Number <span className="neu-text-muted">(Optional)</span>
             </label>
             {form.contact.length > 0 && (
-              <span className="font-mono text-[11px] tabular-nums text-zinc-500">
+              <span className="font-mono text-[11px] tabular-nums neu-text-muted">
                 {form.contact.length}/10
               </span>
             )}
@@ -120,13 +120,13 @@ export function ViewerProfileModal({ open, onClose, profile, onSave, promptMessa
               setForm((f) => ({ ...f, contact: digitsOnly }));
             }}
             placeholder="9876543210"
-            className="w-full rounded-md border border-zinc-800 bg-zinc-950 px-3 py-2 font-mono text-sm text-zinc-100 placeholder:text-zinc-600 focus:border-rose-500 focus:outline-none focus:ring-1 focus:ring-rose-500"
+            className="neu-input w-full rounded-md px-3.5 py-2 font-mono text-sm"
           />
         </div>
 
         <div>
-          <label className="mb-1 block text-xs font-medium text-zinc-400">
-            Discord ID <span className="text-zinc-500">(Optional)</span>
+          <label className="mb-1.5 block text-xs font-medium neu-text-secondary">
+            Discord ID <span className="neu-text-muted">(Optional)</span>
           </label>
           <input
             type="text"
@@ -137,28 +137,28 @@ export function ViewerProfileModal({ open, onClose, profile, onSave, promptMessa
               setForm((f) => ({ ...f, discordId: alphanumeric }));
             }}
             placeholder="e.g. dozviewer07"
-            className="w-full rounded-md border border-zinc-800 bg-zinc-950 px-3 py-2 font-mono text-sm text-zinc-100 placeholder:text-zinc-600 focus:border-rose-500 focus:outline-none focus:ring-1 focus:ring-rose-500"
+            className="neu-input w-full rounded-md px-3.5 py-2 font-mono text-sm"
           />
         </div>
 
         {error && (
-          <div className="flex items-center gap-2 rounded-md border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-300">
+          <div className="neu-inset-no flex items-center gap-2 rounded-md px-3 py-2 text-xs font-medium neu-text-no">
             <AlertCircle className="h-4 w-4 shrink-0" />
             <span>{error}</span>
           </div>
         )}
 
-        <div className="flex items-center justify-end gap-2 pt-2">
+        <div className="flex items-center justify-end gap-2.5 pt-2">
           <button
             type="button"
             onClick={onClose}
-            className="rounded-md border border-zinc-800 bg-zinc-900 px-3.5 py-2 text-xs font-medium text-zinc-300 transition-colors hover:bg-zinc-800 hover:text-zinc-100"
+            className="neu-btn rounded-md px-3.5 py-2 text-xs font-semibold"
           >
             Cancel
           </button>
           <button
             type="submit"
-            className="inline-flex items-center gap-1.5 rounded-md bg-rose-600 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-rose-500 active:scale-[0.98]"
+            className="neu-btn-primary inline-flex items-center gap-1.5 rounded-md px-4 py-2 text-xs font-semibold"
           >
             <Check className="h-3.5 w-3.5" />
             Save Profile

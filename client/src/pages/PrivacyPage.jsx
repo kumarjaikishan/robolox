@@ -30,50 +30,50 @@ export default function PrivacyPage() {
       <div className="flex items-center justify-between">
         <Link
           to="/"
-          className="inline-flex items-center gap-1.5 rounded-md border border-zinc-800 bg-zinc-900/80 px-3 py-1.5 text-xs font-medium text-zinc-300 transition-colors hover:border-rose-500/40 hover:text-white"
+          className="neu-btn inline-flex items-center gap-1.5 rounded-md px-3.5 py-2 text-xs font-semibold"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           <span>Back to DropZone</span>
         </Link>
       </div>
 
-      <section className="relative overflow-hidden rounded-lg border border-zinc-800/90 bg-[#0d0d10]/90 p-5 sm:p-6">
-        <div className="h-[2px] w-full bg-gradient-to-r from-rose-600 via-rose-500/60 to-transparent absolute top-0 left-0" />
+      <section className="neu-card relative overflow-hidden rounded-xl p-5 sm:p-6">
+        <div className="h-[2px] w-full bg-gradient-to-r from-rose-500 via-rose-500/45 to-transparent absolute top-0 left-0" />
 
-        <div className="flex items-start gap-3 border-b border-zinc-800/80 pb-4">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-emerald-500/30 bg-emerald-500/10 text-emerald-400">
+        <div className="neu-divider-b flex items-start gap-3.5 pb-4">
+          <div className="neu-icon-well flex h-11 w-11 shrink-0 items-center justify-center rounded-lg neu-text-yes">
             <ShieldCheck className="h-5 w-5" />
           </div>
           <div>
-            <span className="font-mono text-[11px] font-medium uppercase tracking-wider text-emerald-400">
+            <span className="font-mono text-[11px] font-semibold uppercase tracking-wider neu-text-yes">
               Data &amp; Viewer Safety
             </span>
-            <h1 className="font-display mt-0.5 text-xl font-bold tracking-tight text-zinc-100">
+            <h1 className="font-display mt-0.5 text-xl font-bold tracking-tight neu-text-primary">
               Privacy Policy
             </h1>
-            <p className="mt-1 text-xs text-zinc-400">
+            <p className="mt-1 text-xs neu-text-secondary">
               Last updated: December 2026 • DropZone by Webnex Labs
             </p>
           </div>
         </div>
 
-        <div className="mt-5 space-y-4">
+        <div className="mt-5 space-y-3.5">
           {SECTIONS.map((sec) => (
             <div
               key={sec.title}
-              className="rounded-md border border-zinc-800/80 bg-zinc-950/60 p-4"
+              className="neu-inset-sm rounded-lg p-4"
             >
-              <h2 className="font-display text-sm font-bold text-zinc-100">
+              <h2 className="font-display text-sm font-bold neu-text-primary">
                 {sec.title}
               </h2>
-              <p className="mt-1.5 text-xs leading-relaxed text-zinc-400">
+              <p className="mt-1.5 text-xs leading-relaxed neu-text-secondary">
                 {sec.body}
               </p>
             </div>
           ))}
 
-          <div className="flex items-start gap-2.5 rounded-md border border-zinc-800 bg-zinc-950/60 p-3.5 text-xs text-zinc-400">
-            <Lock className="mt-0.5 h-4 w-4 shrink-0 text-rose-400" />
+          <div className="neu-inset-sm flex items-start gap-2.5 rounded-lg p-3.5 text-xs neu-text-secondary">
+            <Lock className="mt-0.5 h-4 w-4 shrink-0 neu-text-no" />
             <span>
               Want your entry removed from a past drop? Contact the channel owner on YouTube or Discord and your record will be deleted.
             </span>

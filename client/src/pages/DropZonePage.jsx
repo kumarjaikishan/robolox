@@ -268,25 +268,25 @@ export default function DropZonePage({
       )}
 
       {recentSlots.length > 0 && (
-        <section className="animate-slide-up rounded-lg border border-zinc-800 bg-[#111113] p-4 sm:p-5">
-          <h3 className="text-sm font-semibold tracking-tight text-zinc-100">
+        <section className="neu-card animate-slide-up rounded-xl p-4 sm:p-5">
+          <h3 className="font-display text-sm font-bold tracking-tight neu-text-primary">
             Recent Completed Drops
           </h3>
-          <div className="mt-3 divide-y divide-zinc-800/70">
+          <div className="mt-3">
             {recentSlots.map((slot) => (
               <div
                 key={slot._id}
-                className="flex flex-wrap items-center justify-between gap-2 py-2.5 text-xs"
+                className="neu-row-divider first:border-t-0 first:shadow-none flex flex-wrap items-center justify-between gap-2 py-3 text-xs"
               >
-                <div>
-                  <span className="font-medium text-zinc-200">{slot.title}</span>
-                  <span className="ml-2 text-zinc-500">
+                <div className="min-w-0">
+                  <span className="font-semibold neu-text-primary">{slot.title}</span>
+                  <span className="ml-2 neu-text-muted">
                     ({slot.filledCount}/{slot.maxSlots} claimed)
                   </span>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
                   {slot.winnersAnnounced && (
-                    <span className="font-mono text-[11px] text-amber-400">
+                    <span className="font-mono text-[11px] font-medium neu-text-amber">
                       Announced {formatTimestampWithSeconds(slot.announcedAt)}
                     </span>
                   )}
@@ -294,9 +294,9 @@ export default function DropZonePage({
                   <button
                     type="button"
                     onClick={() => setSelectedRecentSlot(slot)}
-                    className="inline-flex items-center gap-1 rounded-md border border-zinc-800 bg-zinc-900 px-2.5 py-1 text-xs font-medium text-zinc-200 transition-colors hover:bg-zinc-800 hover:text-white active:scale-[0.98]"
+                    className="neu-btn inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold"
                   >
-                    <Eye className="h-3.5 w-3.5 text-zinc-400" />
+                    <Eye className="h-3.5 w-3.5 neu-text-muted" />
                     <span>View Results</span>
                   </button>
                 </div>

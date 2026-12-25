@@ -14,18 +14,18 @@ export function StatusModal({ open, onClose, type = 'info', title, message }) {
     >
       <div className="space-y-4">
         <div
-          className={`flex items-start gap-3 rounded-md border p-3.5 text-xs leading-relaxed ${
+          className={`flex items-start gap-3 rounded-lg p-4 text-xs font-medium leading-relaxed ${
             isSuccess
-              ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-200'
+              ? 'neu-inset-yes neu-text-yes'
               : isError
-              ? 'border-rose-500/30 bg-rose-500/10 text-rose-200'
-              : 'border-zinc-800 bg-zinc-950 text-zinc-200'
+              ? 'neu-inset-no neu-text-no'
+              : 'neu-inset-sm neu-text-secondary'
           }`}
         >
           {isSuccess ? (
-            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
+            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
           ) : (
-            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-400" />
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
           )}
           <span>{message}</span>
         </div>
@@ -34,7 +34,7 @@ export function StatusModal({ open, onClose, type = 'info', title, message }) {
           <button
             type="button"
             onClick={onClose}
-            className="rounded-md bg-zinc-100 px-4 py-1.5 text-xs font-semibold text-zinc-950 transition-colors hover:bg-white active:scale-[0.98]"
+            className="neu-btn-accent rounded-md px-5 py-2 text-xs font-semibold active:scale-[0.98]"
           >
             Got it
           </button>

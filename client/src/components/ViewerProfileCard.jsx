@@ -24,13 +24,13 @@ export function ViewerProfileCard({ profile, onSave }) {
   };
 
   return (
-    <section className="rounded-lg border border-zinc-800 bg-[#111113] p-4 sm:p-5">
-      <div className="flex items-center justify-between border-b border-zinc-800/80 pb-3">
+    <section className="neu-card rounded-xl p-4 sm:p-5">
+      <div className="neu-divider-b flex items-center justify-between pb-3">
         <div>
-          <span className="text-[11px] font-medium uppercase tracking-wider text-zinc-400">
+          <span className="text-[11px] font-semibold uppercase tracking-wider neu-text-muted">
             Step 1 • Viewer Details
           </span>
-          <h2 className="mt-0.5 text-sm font-semibold tracking-tight text-zinc-100">
+          <h2 className="font-display mt-0.5 text-sm font-bold tracking-tight neu-text-primary">
             Your Contact Profile
           </h2>
         </div>
@@ -42,7 +42,7 @@ export function ViewerProfileCard({ profile, onSave }) {
               setForm(profile);
               setEditing(true);
             }}
-            className="inline-flex items-center gap-1 rounded-md border border-zinc-800 bg-zinc-900 px-2.5 py-1 text-xs font-medium text-zinc-300 transition-colors hover:bg-zinc-800"
+            className="neu-btn inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-semibold"
           >
             <Pencil className="h-3 w-3" />
             Edit
@@ -52,31 +52,31 @@ export function ViewerProfileCard({ profile, onSave }) {
 
       {!editing && isComplete ? (
         <div className="mt-3.5 space-y-2.5">
-          <div className="flex items-center gap-2 text-xs text-emerald-400">
+          <div className="flex items-center gap-2 text-xs font-medium neu-text-yes">
             <UserCheck className="h-4 w-4" />
             <span>
               {savedToast ? 'Profile saved!' : 'Ready — your details will be attached automatically'}
             </span>
           </div>
-          <div className="grid grid-cols-1 gap-2 rounded-md border border-zinc-800/80 bg-zinc-950/60 p-3 text-xs">
+          <div className="neu-inset-sm grid grid-cols-1 gap-2 rounded-lg p-3 text-xs">
             <div className="flex justify-between gap-2">
-              <span className="text-zinc-500">Name</span>
-              <span className="font-medium text-zinc-200 truncate">{profile.name}</span>
+              <span className="neu-text-muted">Name</span>
+              <span className="font-semibold neu-text-primary truncate">{profile.name}</span>
             </div>
             <div className="flex justify-between gap-2">
-              <span className="text-zinc-500">Email</span>
-              <span className="font-mono text-zinc-300 truncate">{profile.email}</span>
+              <span className="neu-text-muted">Email</span>
+              <span className="font-mono neu-text-secondary truncate">{profile.email}</span>
             </div>
             <div className="flex justify-between gap-2">
-              <span className="text-zinc-500">Contact</span>
-              <span className="font-mono text-zinc-300 truncate">{profile.contact}</span>
+              <span className="neu-text-muted">Contact</span>
+              <span className="font-mono neu-text-secondary truncate">{profile.contact}</span>
             </div>
           </div>
         </div>
       ) : (
         <form onSubmit={handleSubmit} className="mt-3.5 space-y-3">
           <div>
-            <label className="block text-xs font-medium text-zinc-400 mb-1">
+            <label className="block text-xs font-medium neu-text-secondary mb-1.5">
               Full Name / Gamer Tag
             </label>
             <input
@@ -85,12 +85,12 @@ export function ViewerProfileCard({ profile, onSave }) {
               value={form.name}
               onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
               placeholder="e.g. Aarav Gaming"
-              className="w-full rounded-md border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm text-zinc-100 placeholder:text-zinc-600 focus:border-rose-500 focus:outline-none focus:ring-1 focus:ring-rose-500"
+              className="neu-input w-full rounded-md px-3.5 py-2 text-sm"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-zinc-400 mb-1">
+            <label className="block text-xs font-medium neu-text-secondary mb-1.5">
               Email Address
             </label>
             <input
@@ -99,12 +99,12 @@ export function ViewerProfileCard({ profile, onSave }) {
               value={form.email}
               onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))}
               placeholder="you@example.com"
-              className="w-full rounded-md border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm text-zinc-100 placeholder:text-zinc-600 focus:border-rose-500 focus:outline-none focus:ring-1 focus:ring-rose-500"
+              className="neu-input w-full rounded-md px-3.5 py-2 text-sm"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-zinc-400 mb-1">
+            <label className="block text-xs font-medium neu-text-secondary mb-1.5">
               Contact (WhatsApp / Phone / Discord)
             </label>
             <input
@@ -113,14 +113,14 @@ export function ViewerProfileCard({ profile, onSave }) {
               value={form.contact}
               onChange={(e) => setForm((f) => ({ ...f, contact: e.target.value }))}
               placeholder="+91 98XXXXXX10 or @discord"
-              className="w-full rounded-md border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm text-zinc-100 placeholder:text-zinc-600 focus:border-rose-500 focus:outline-none focus:ring-1 focus:ring-rose-500"
+              className="neu-input w-full rounded-md px-3.5 py-2 text-sm"
             />
           </div>
 
-          <div className="flex items-center gap-2 pt-1">
+          <div className="flex items-center gap-2.5 pt-1">
             <button
               type="submit"
-              className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-md bg-zinc-100 px-3 py-2 text-xs font-semibold text-zinc-950 transition-colors hover:bg-white active:scale-[0.98]"
+              className="neu-btn-primary inline-flex flex-1 items-center justify-center gap-1.5 rounded-md px-3 py-2 text-xs font-semibold"
             >
               <Check className="h-3.5 w-3.5" />
               Save Viewer Profile
@@ -129,7 +129,7 @@ export function ViewerProfileCard({ profile, onSave }) {
               <button
                 type="button"
                 onClick={() => setEditing(false)}
-                className="rounded-md border border-zinc-800 px-3 py-2 text-xs font-medium text-zinc-400 hover:bg-zinc-900 hover:text-zinc-200"
+                className="neu-btn rounded-md px-3 py-2 text-xs font-semibold"
               >
                 Cancel
               </button>

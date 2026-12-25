@@ -5,49 +5,46 @@ export function Navbar({
   viewerCount = 1,
   connected = false,
   profile = null,
-  theme = 'dark',
+  theme = 'light',
   onToggleTheme,
   onOpenHowTo,
   onOpenProfile,
 }) {
   return (
-    <header className="fixed inset-x-0 top-0 z-30 border-b border-zinc-800/90 bg-[#09090b]/90 backdrop-blur-md">
-      {/* Top crimson gaming HUD bar */}
-      <div className="h-[2px] w-full bg-gradient-to-r from-rose-600 via-rose-500/80 to-zinc-800" />
-
-      <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-2 px-3 sm:px-6">
+    <header className="neu-header fixed inset-x-0 top-0 z-30">
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-3 sm:px-6">
         {/* Left: Brand */}
         <div className="flex items-center min-w-0">
           <NavLink
             to="/"
-            className="group flex items-center gap-2 text-xs font-semibold tracking-tight text-zinc-100 sm:gap-2.5 sm:text-sm"
+            className="group flex items-center gap-2.5 text-xs font-semibold tracking-tight sm:text-sm"
           >
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-rose-500/50 bg-rose-600 font-display text-xs font-bold text-white shadow-[0_0_12px_rgba(225,29,72,0.3)] transition-transform duration-150 group-hover:scale-105">
+            <span className="neu-brand-mark flex h-9 w-9 shrink-0 items-center justify-center rounded-md font-display text-xs font-bold tracking-wider transition-transform duration-150 group-hover:scale-105">
               DZ
             </span>
             <div className="flex flex-col min-w-0 leading-tight">
-              <span className="font-display text-sm font-bold tracking-wide text-zinc-100 truncate sm:text-base">
+              <span className="font-display text-sm font-bold tracking-wide neu-text-primary truncate sm:text-base">
                 DropZone
               </span>
-              <span className="font-mono text-[10px] tracking-wider text-rose-400/90">
+              <span className="font-mono text-[10px] tracking-wider neu-text-no">
                 by Webnex Labs
               </span>
             </div>
           </NavLink>
         </div>
 
-        {/* Right: Guide, Theme Toggle, Profile & Live Viewer Count */}
-        <div className="flex items-center gap-1.5 sm:gap-2">
+        {/* Right: Guide, Neumorphic Theme Rocker, Profile & Live Viewer Count */}
+        <div className="flex items-center gap-2 sm:gap-2.5">
           {onOpenHowTo && (
             <button
               type="button"
               onClick={onOpenHowTo}
               aria-label="How to participate"
               title="How to participate"
-              className="inline-flex items-center gap-1 rounded-md border border-zinc-800 bg-zinc-900/80 p-1.5 text-zinc-300 transition-colors hover:border-rose-500/40 hover:bg-zinc-800 hover:text-white active:scale-[0.98] sm:px-2.5"
+              className="neu-btn inline-flex items-center gap-1.5 rounded-md p-2 text-xs font-semibold neu-text-secondary sm:px-3"
             >
-              <HelpCircle className="h-3.5 w-3.5 text-rose-400" />
-              <span className="hidden text-xs font-medium sm:inline">Guide</span>
+              <HelpCircle className="h-3.5 w-3.5 neu-text-no" />
+              <span className="hidden sm:inline">Guide</span>
             </button>
           )}
 
@@ -57,13 +54,15 @@ export function Navbar({
               onClick={onToggleTheme}
               aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
               title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-              className="inline-flex items-center justify-center rounded-md border border-zinc-800 bg-zinc-900/80 p-1.5 text-zinc-300 transition-colors hover:border-rose-500/40 hover:bg-zinc-800 hover:text-white active:scale-[0.98]"
+              className="neu-theme-toggle inline-flex h-8 w-[54px] shrink-0 items-center rounded-full p-1 cursor-pointer"
             >
-              {theme === 'dark' ? (
-                <Sun className="h-3.5 w-3.5 text-amber-400" />
-              ) : (
-                <Moon className="h-3.5 w-3.5 text-zinc-700" />
-              )}
+              <span className="neu-theme-thumb flex h-6 w-6 items-center justify-center rounded-full">
+                {theme === 'dark' ? (
+                  <Moon className="h-3.5 w-3.5" />
+                ) : (
+                  <Sun className="h-3.5 w-3.5 neu-text-amber" />
+                )}
+              </span>
             </button>
           )}
 
@@ -71,18 +70,18 @@ export function Navbar({
             <button
               type="button"
               onClick={onOpenProfile}
-              className="inline-flex items-center gap-1.5 rounded-md border border-zinc-800 bg-zinc-900/80 px-2 py-1.5 text-xs font-medium text-zinc-200 transition-colors hover:border-rose-500/40 hover:bg-zinc-800 hover:text-white active:scale-[0.98] sm:px-2.5"
+              className="neu-btn inline-flex items-center gap-1.5 rounded-md px-2.5 py-2 text-xs font-semibold neu-text-primary sm:px-3"
               title={profile?.name ? 'Edit your contact profile' : 'Add your contact details'}
             >
-              <User className="h-3.5 w-3.5 shrink-0 text-rose-400" />
-              <span className="max-w-[68px] truncate sm:max-w-[110px]">
+              <User className="h-3.5 w-3.5 shrink-0 neu-text-no" />
+              <span className="max-w-[64px] truncate sm:max-w-[110px]">
                 {profile?.name || 'Profile'}
               </span>
             </button>
           )}
 
           <span
-            className="inline-flex items-center gap-1.5 rounded-md border border-zinc-800 bg-zinc-950/80 px-2 py-1.5 font-mono text-[11px] tabular-nums text-zinc-300 sm:px-2.5"
+            className="neu-inset-sm inline-flex items-center gap-1.5 rounded-md px-2.5 py-2 font-mono text-[11px] font-semibold tabular-nums neu-text-secondary sm:px-3"
             title={connected ? 'Connected live' : 'Reconnecting...'}
           >
             <span className="relative flex h-2 w-2">
@@ -91,11 +90,11 @@ export function Navbar({
               )}
               <span
                 className={`relative inline-flex h-2 w-2 rounded-full ${
-                  connected ? 'bg-emerald-400' : 'bg-rose-500'
+                  connected ? 'bg-emerald-500' : 'bg-rose-500'
                 }`}
               />
             </span>
-            <Users className="h-3.5 w-3.5 text-zinc-400 sm:hidden" />
+            <Users className="h-3.5 w-3.5 neu-text-muted sm:hidden" />
             <span>
               {viewerCount}
               <span className="hidden sm:inline"> online</span>
